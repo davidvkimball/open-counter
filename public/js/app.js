@@ -84,6 +84,12 @@ function init() {
   });
   hold.addEventListener("submit", (event) => {
     event.preventDefault();
+    // Hold exactly what the form shows: if the shop refuses the shown values, stop here.
+    const shown = page.fillHoldForm(formValues());
+    if (!shown.ok) {
+      $("#hold-result").textContent = shown.reason;
+      return;
+    }
     const result = page.placeHold({ name: hold.elements.namedItem("customer").value });
     if (!result.ok) $("#hold-result").textContent = result.reason;
   });

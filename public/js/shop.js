@@ -6,10 +6,14 @@ import { SHOP, MENU, FLEET, ROUTES, DURATIONS, BOOK_AHEAD_DAYS, MAX_PER_HOLD } f
 
 export class ShopPage {
   /**
-   * :param today: Optional "YYYY-MM-DD" for tests. Defaults to the visitor's local date.
+   * :param today: Optional "YYYY-MM-DD" for tests. Defaults to today in the shop's time
+   *     zone (Port Gable is on Pacific time), wherever the visitor is.
+   * :param hour: Optional shop-time hour for tests. Defaults to now, or 8 when today is given.
    */
-  constructor(today) {
-    this.today = today || ShopPage.localDate(new Date());
+  constructor(today, hour) {
+    const now = ShopPage.shopClock(new Date());
+    this.today = today || now.date;
+    this.hour = hour ?? (today ? 8 : now.hour);
     this.version = 0;
     this.form = { bike: "", count: 1, date: "", duration: "full" };
     this.holds = [];
@@ -19,6 +23,16 @@ export class ShopPage {
   }
 
   /** Format a Date as YYYY-MM-DD in local time. */
+  /** Today's date and hour in the shop's time zone. */
+  static shopClock(date) {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
+        .formatToParts(date)
+        .map((part) => [part.type, part.value]),
+    );
+    return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
+  }
+
   static localDate(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -107,12 +121,15 @@ export class ShopPage {
 
   /** Check a date the shop can rent on. Returns a refusal or null. */
   dateRefusal(date) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) {
-      return { ok: false, field: "date", reason: "Give the date as YYYY-MM-DD." };
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || ShopPage.addDays(date, 0) !== date) {
+      return { ok: false, field: "date", reason: "Give a real date as YYYY-MM-DD." };
     }
     const ahead = ShopPage.daysBetween(this.today, date);
     if (ahead < 0) {
       return { ok: false, field: "date", reason: `That date has passed. Today is ${this.today}.` };
+    }
+    if (ahead === 0 && this.hour >= 11) {
+      return { ok: false, field: "date", reason: "Rentals start by 11:00, so today is too late for a hold. Pick another day." };
     }
     if (ahead > BOOK_AHEAD_DAYS) {
       return { ok: false, field: "date", reason: `Holds open ${BOOK_AHEAD_DAYS} days ahead, so the latest date is ${ShopPage.addDays(this.today, BOOK_AHEAD_DAYS)}.` };

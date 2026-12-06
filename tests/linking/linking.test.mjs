@@ -25,6 +25,11 @@ import { safeName } from "../../vendor/agentify-website/runtime/runner.js";
 import { ExampleWeb } from "./example_web.mjs";
 import { MockRouter } from "./mock_router.mjs";
 
+// Saltline's origin as the desk names it, so these tests follow scripts/set-partner-origin.mjs.
+const SALTLINE_ORIGIN = JSON.parse(
+  await readFile(new URL("../../peers/visitor-desk/public/agent-manifest.json", import.meta.url), "utf8"),
+).allowed_peers[0];
+
 /**
  * Runs visitor turns in which one site's network calls another's, and checks what each
  * side sent and received.
@@ -64,7 +69,7 @@ class LinkingTest {
    * Where each site is served, as the package scripts serve them.
    */
   static ORIGINS = {
-    saltline: "http://127.0.0.1:8080",
+    saltline: SALTLINE_ORIGIN,
     desk: "http://localhost:8081",
     caller: "http://localhost:8082",
   };
@@ -86,7 +91,7 @@ class LinkingTest {
     "desk-to-saltline": {
       caller: "desk",
       partner: "saltline",
-      partnerUrl: "http://127.0.0.1:8080/saltline_counter",
+      partnerUrl: `${SALTLINE_ORIGIN}/saltline_counter`,
       message: "We arrive on the 09:20 ferry this Saturday. Can we rent 2 bikes for the day, and what would it cost?",
       request: "Which bikes are free for 2 riders for a full day this Saturday, and what would they cost?",
     },
@@ -956,7 +961,7 @@ class LinkingTest {
     } else {
       assert.equal(run.cards.length, 2, "Expected a card for each hop, the second before the policy check.");
       assert.deepEqual(LinkingTest.paths(web.requests, saltline), [], "Saltline was contacted although the desk's allowed_peers is empty.");
-      assert.equal(deskChats.at(-1).toolResults[0], "Error from tool 'saltline_counter': Policy: 127.0.0.1:8080 is not in port_gable_desk's allowed_peers; refusing to contact it.");
+      assert.equal(deskChats.at(-1).toolResults[0], `Error from tool 'saltline_counter': Policy: ${new URL(SALTLINE_ORIGIN).host} is not in port_gable_desk's allowed_peers; refusing to contact it.`);
       assert.match(run.result.text, /^CALLER_FINAL: PARTNER_ANSWER: Error from tool 'saltline_counter': Policy: /);
     }
   }

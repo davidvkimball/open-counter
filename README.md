@@ -2,7 +2,7 @@
 
 Open Counter turns a small-business Astro site into an open agentic website, as defined by the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 
-The demo is **Saltline Cycles & Coffee**, a fictional bike rental and coffee counter at a ferry dock. Visitors can use the page as usual, or ask its assistant: "Do you have 3 e-bikes free this Saturday?", "Which ride suits two adults and a 7 year old?", "Hold 2 cruisers for Sunday under Sam Ortiz." The assistant runs in the visitor's browser on the visitor's own AI key, reads the shop's real data through the same functions the page uses, and asks before it places a hold. Other agent sites can call the shop's network and read its public hours, menu, prices and availability.
+The demo is **Saltline Cycles & Coffee**, a fictional bike rental and coffee counter at a ferry dock. Visitors can use the page as usual, or ask its assistant: "Do you have 3 e-bikes free this Saturday?", "Which ride suits two adults and a 7 year old?", "Hold 2 cruisers for Sunday under Sam Ortiz." The assistant runs in the visitor's browser on the visitor's own AI key, reads the shop's live page state through the same functions the page uses, and asks before it places a hold. Other agent sites can call the shop's network and read its public hours, menu, prices and availability.
 
 ## Why Astro
 
@@ -42,7 +42,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 20 tests with a scripted model
+pnpm test         # astro build, both network checks, 33 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.

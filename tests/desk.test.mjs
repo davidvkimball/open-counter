@@ -6,7 +6,9 @@ import test from "node:test";
 import { AgentNetwork, validateNetwork } from "../public/runtime/kernel.js";
 
 const SITE = new URL("../peers/visitor-desk/public/", import.meta.url);
-const SALTLINE = "http://127.0.0.1:8080/saltline_counter";
+// Read from the desk's manifest, so the tests still pass after scripts/set-partner-origin.mjs.
+const PARTNER_ORIGIN = JSON.parse(await readFile(new URL("agent-manifest.json", SITE), "utf8")).allowed_peers[0];
+const SALTLINE = `${PARTNER_ORIGIN}/saltline_counter`;
 
 async function load() {
   const config = JSON.parse(await readFile(new URL("port_gable_desk.network.json", SITE), "utf8"));
