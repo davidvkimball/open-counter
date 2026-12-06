@@ -1,0 +1,59 @@
+// Builds the open agentic website files into public/ before Astro copies them to dist/.
+// 1. Copies the vendored browser runtime to public/runtime.
+// 2. Turns agent/<network>.hocon into public/<network>.network.json with the official
+//    agentify-website build, which also validates the network and writes the bridge
+//    and discovery files.
+// 3. Writes public/_headers so Netlify and Cloudflare Pages send the CORS and CSP
+//    headers the spec needs.
+// Usage: node scripts/agent-build.mjs [--check]
+import { cp, readdir, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const vendor = path.join(root, "vendor/agentify-website");
+const publicDir = path.join(root, "public");
+
+export async function buildAgent({ check = false, log = console.log } = {}) {
+  const runtime = path.join(publicDir, "runtime");
+  await rm(runtime, { recursive: true, force: true });
+  await cp(path.join(vendor, "runtime"), runtime, { recursive: true });
+
+  const networks = (await readdir(path.join(root, "agent"))).filter((file) => file.endsWith(".hocon"));
+  if (networks.length !== 1) {
+    throw new Error(`Expected one agent/*.hocon network, found ${networks.length}.`);
+  }
+  const network = path.basename(networks[0], ".hocon");
+  const args = [
+    path.join(vendor, "scripts/build_network.mjs"),
+    path.join(root, "agent", networks[0]),
+    "--manifest", path.join(publicDir, "agent-manifest.json"),
+    "--runtime", runtime,
+    "--out", path.join(publicDir, `${network}.network.json`),
+  ];
+  if (check) args.push("--check");
+  log(execFileSync(process.execPath, args, { encoding: "utf8" }).trim());
+
+  const cors = [
+    "/agent-manifest.json",
+    `/${network}.network.json`,
+    "/links.json",
+    "/agent-mcp.json",
+    "/.well-known/nsdeploy.json",
+    "/.well-known/nsdeploy-agent.json",
+  ];
+  const headers = cors.map((file) => `${file}\n  Access-Control-Allow-Origin: *`).join("\n")
+    + "\n/runtime/sandbox-worker.js\n  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'\n";
+  await writeFile(path.join(publicDir, "_headers"), headers);
+  return { network };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    await buildAgent({ check: process.argv.includes("--check") });
+  } catch (error) {
+    console.error(error.stdout || "", error.stderr || "", error.message);
+    process.exitCode = 1;
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "brand": "Saltline Cycles & Coffee Assistant",
+  "networks": [
+    {
+      "name": "saltline_counter",
+      "front_man": "saltline_counter",
+      "hocon": "./saltline_counter.network.json",
+      "description": "Ask about hours, coffee, rental bikes and rides, and hold bikes for a day.",
+      "tags": [
+        "agentified-website",
+        "small-business",
+        "astro"
+      ],
+      "sample_queries": [
+        "Are you open on Tuesday, and what time do you close on Friday?",
+        "Which ride is good for two adults and a 7 year old, and what bikes would we need?",
+        "Do you have 3 e-bikes free this Saturday for a full day? What would it cost?",
+        "Hold 2 beach cruisers for a half day next Sunday under the name Sam Ortiz.",
+        "Can I order two lattes ahead for pickup at 9?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites yet. Other sites may call this network and read its public shop data through the bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "saltline_counter",
+    "front_man": "saltline_counter",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#00577a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "saltline_counter",
+        "front_man": "saltline_counter",
+        "aliases": [
+          "saltline_counter",
+          "saltline_counter"
+        ],
+        "url": "saltline_counter"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_state",
+      "check_availability",
+      "fill_hold_form",
+      "place_hold",
+      "look_up_hold"
+    ]
+  }
+}

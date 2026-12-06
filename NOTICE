@@ -1,0 +1,9 @@
+Open Counter
+Copyright 2026 David V. Kimball
+
+This product includes software from the agentic-web project
+(https://github.com/cognizant-ai-labs/agentic-web), licensed under the Apache License 2.0,
+in vendor/agentify-website/, and copied at build time to public/runtime/. That code in turn
+includes the nsdeploy browser runtime (https://github.com/cognizant-ai-lab/nsdeploy),
+licensed under the Apache License 2.0. The test harness in tests/ is adapted from the
+agentify-website templates.
