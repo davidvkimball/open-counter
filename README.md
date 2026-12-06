@@ -77,6 +77,22 @@ node scripts/set-partner-origin.mjs https://<saltline host>
 3. Edit `agent/<network>.hocon` and `public/agent-manifest.json`.
 4. `pnpm build` and deploy `dist/` anywhere static.
 
+### Reuse the build check in another Astro site
+
+`integrations/agentic-web.mjs` works in any Astro project with `agent/<network>.hocon` and `public/agent-manifest.json`. Copy `integrations/`, `scripts/agent-build.mjs` and `vendor/agentify-website/` into your project, then:
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import agenticWeb from "./integrations/agentic-web.mjs";
+
+export default defineConfig({
+  integrations: [agenticWeb()], // options: { site: "path/to/folder", check: true }
+});
+```
+
+Every `astro dev` and `astro build` then copies the browser runtime, compiles and validates the network with the official agentify-website build, writes the bridge and discovery files and the `_headers` CORS rules, and stops the build with the validator's message if the network is broken.
+
 ## Credits and license
 
 The browser runtime, build script and test harness in `vendor/agentify-website/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (commit in `vendor/agentify-website/UPSTREAM.txt`), which builds on [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy). Both are Apache 2.0. Open Counter is Apache 2.0 as well; see `LICENSE` and `NOTICE`.

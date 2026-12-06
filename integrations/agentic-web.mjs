@@ -1,13 +1,27 @@
 // Astro integration: rebuilds and validates the agent network before every dev or build
 // run, so a broken network fails the build instead of failing in a visitor's browser.
+//
+// Use it in any Astro site that has agent/<network>.hocon and public/agent-manifest.json:
+//
+//   import agenticWeb from "./integrations/agentic-web.mjs";
+//   export default defineConfig({ integrations: [agenticWeb()] });
+//
+// Options:
+//   site:  folder holding agent/ and public/ (default: the Astro project root)
+//   check: also run the official build's strict --check pass (default: false)
+import { fileURLToPath } from "node:url";
 import { buildAgent } from "../scripts/agent-build.mjs";
 
-export default function agenticWeb() {
+export default function agenticWeb({ site, check = false } = {}) {
   return {
     name: "open-counter-agentic-web",
     hooks: {
-      "astro:config:setup": async ({ logger }) => {
-        const { network } = await buildAgent({ log: (text) => logger.debug(text) });
+      "astro:config:setup": async ({ config, logger }) => {
+        const { network } = await buildAgent({
+          site: site ?? fileURLToPath(config.root),
+          check,
+          log: (text) => logger.debug(text),
+        });
         logger.info(`Agent network "${network}" built and validated.`);
       },
     },
