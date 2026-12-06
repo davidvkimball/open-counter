@@ -1,0 +1,55 @@
+{
+  "brand": "Linking Test Caller",
+  "networks": [
+    {
+      "name": "linking_test_caller",
+      "front_man": "linking_test_caller",
+      "hocon": "./linking_test_caller.network.json",
+      "description": "A test site for the linking checks. It asks the Port Gable Visitor Desk's assistant, after the visitor agrees, and the desk may ask Saltline Cycles & Coffee in turn.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What can we do in Port Gable this Saturday, and can we rent bikes there?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.openai.com/v1",
+    "mock": false,
+    "byok_router": "https://api.openai.com/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the partner sites in allowed_peers, after the visitor agrees."
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "linking_test_caller",
+        "front_man": "linking_test_caller",
+        "aliases": [
+          "linking_test_caller"
+        ],
+        "url": "linking_test_caller"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

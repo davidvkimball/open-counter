@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "networks": {
+    "linking_test_caller": {}
+  }
+}

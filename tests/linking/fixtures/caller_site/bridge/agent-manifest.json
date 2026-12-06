@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "linking_test_caller"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
