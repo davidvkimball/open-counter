@@ -42,7 +42,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 33 tests with a scripted model
+pnpm test         # astro build, both network checks, 36 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
