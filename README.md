@@ -42,10 +42,33 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, network check, 17 integration tests with a scripted model
+pnpm test         # astro build, both network checks, 20 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
+
+## Linked site: Port Gable Visitor Desk
+
+`peers/visitor-desk/` is a second, plain static site on a second origin: the town's visitor desk, with ferry times, fares, parking and events. Its assistant can ask Saltline's network about bikes. Before anything is sent, a consent card shows "Saltline Cycles & Coffee", its host and the first 140 characters of the request. **Always allow** skips the card for that host until the page is reloaded.
+
+- Saltline's network then runs in the desk visitor's browser, on that visitor's key and model, within the desk's step limit. It gets only the reads Saltline's bridge shares (`get_shop_state`, `check_availability`), each run in a hidden frame on Saltline's origin. Holds stay on Saltline's own page.
+- The desk's rules tell its assistant never to put names, emails, phone numbers or hold codes in a request. The runtime does not filter requests, so the visitor checks the card.
+- Other sites can call the desk too, at `https://<desk host>/port_gable_desk`.
+
+Try both on one machine (two host names, so the runtime's key cookie does not cross):
+
+```shell
+pnpm build && pnpm agent:build
+pnpm serve:shop     # http://127.0.0.1:8080/
+pnpm serve:desk     # http://localhost:8081/
+pnpm check:link     # official partner check: can the desk call Saltline?
+```
+
+Before hosting, point the desk at Saltline's real address and rebuild:
+
+```shell
+node scripts/set-partner-origin.mjs https://<saltline host>
+```
 
 ## Make your own
 

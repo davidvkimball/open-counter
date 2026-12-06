@@ -1,0 +1,30 @@
+// Points the visitor desk at Saltline's hosted address, then rebuilds the desk network.
+// Usage: node scripts/set-partner-origin.mjs https://saltline.example.com
+// Rewrites the partner origin in the desk's .hocon (tool and consent label), its
+// manifest (allowed_peers) and desk.js (the page link the assistant gives visitors).
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildAgent } from "./agent-build.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const desk = path.join(root, "peers/visitor-desk");
+const files = [
+  path.join(desk, "agent/port_gable_desk.hocon"),
+  path.join(desk, "public/agent-manifest.json"),
+  path.join(desk, "public/js/desk.js"),
+];
+
+const next = process.argv[2];
+if (!next || !/^https?:\/\/[^/]+$/.test(next)) {
+  console.error("Usage: node scripts/set-partner-origin.mjs https://saltline.example.com (origin only, no trailing slash)");
+  process.exit(1);
+}
+const manifest = JSON.parse(await readFile(files[1], "utf8"));
+const current = manifest.allowed_peers[0];
+for (const file of files) {
+  const text = await readFile(file, "utf8");
+  await writeFile(file, text.split(current).join(next));
+}
+await buildAgent({ site: desk });
+console.log(`Desk now calls ${next}/saltline_counter (was ${current}).`);
