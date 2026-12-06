@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Port Gable Visitor Desk</title>
+    <meta name="description" content="Ferry times, fares, parking and events in Port Gable, with an assistant that can ask local businesses for you. A fictional demo town for the Open Agentic Web." />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="assistant.css" />
+    <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest" />
+    <script type="module" src="js/page.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">Port Gable, Washington (a fictional town)</p>
+      <h1>visitor desk</h1>
+      <p class="lede">Ferries, parking, what's on, and an assistant that can ask the shops in town for you.</p>
+    </header>
+    <main>
+      <section id="ferry" aria-labelledby="ferry-h">
+        <h2 id="ferry-h">ferry</h2>
+        <p id="ferry-route"></p>
+        <div class="two">
+          <div><h3>from Port Gable</h3><ul id="from-gable" class="times"></ul></div>
+          <div><h3>from Seacrest</h3><ul id="from-seacrest" class="times"></ul></div>
+        </div>
+        <p id="ferry-fares"></p>
+      </section>
+      <section id="events" aria-labelledby="events-h">
+        <h2 id="events-h">what's on</h2>
+        <ul id="event-list"></ul>
+      </section>
+      <section id="practical" aria-labelledby="practical-h">
+        <h2 id="practical-h">practical</h2>
+        <p id="parking"></p>
+        <p id="restrooms"></p>
+        <p id="contact"></p>
+        <p>Bikes and coffee: <a id="saltline-link" href="http://127.0.0.1:8080/">Saltline Cycles &amp; Coffee</a> at the ferry landing.</p>
+      </section>
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">ask the desk</h2>
+        <p>Ask about ferries, parking and events. For bikes, the assistant asks Saltline Cycles &amp; Coffee's own assistant, after you agree on a card that shows what it will send.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Nothing is sent to another site until you agree.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>Agents: this site publishes <a href="agent-manifest.json">agent-manifest.json</a> and the <a href="port_gable_desk.network.json">port_gable_desk</a> network. It is the second origin in the Open Counter demo.</p>
+    </footer>
+  </body>
+</html>

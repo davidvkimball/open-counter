@@ -4,3 +4,4 @@ dist/
 .env
 .env.*
 public/runtime/
+peers/*/public/runtime/

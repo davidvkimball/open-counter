@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "port_gable_desk"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

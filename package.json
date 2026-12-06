@@ -8,8 +8,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "agent:build": "node scripts/agent-build.mjs",
-    "test": "astro build && node scripts/agent-build.mjs --check && node --test \"tests/*.test.mjs\""
+    "agent:build": "node scripts/agent-build.mjs && node scripts/agent-build.mjs --site peers/visitor-desk",
+    "serve:shop": "node vendor/agentify-website/scripts/serve_site.mjs dist --port 8080 --open-as 127.0.0.1",
+    "serve:desk": "node vendor/agentify-website/scripts/serve_site.mjs peers/visitor-desk/public --port 8081 --open-as localhost",
+    "check:link": "node vendor/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8080/saltline_counter --origin http://localhost:8081",
+    "test": "astro build && node scripts/agent-build.mjs --site peers/visitor-desk && node scripts/agent-build.mjs --check && node scripts/agent-build.mjs --check --site peers/visitor-desk && node --test \"tests/*.test.mjs\""
   },
   "license": "Apache-2.0",
   "dependencies": {

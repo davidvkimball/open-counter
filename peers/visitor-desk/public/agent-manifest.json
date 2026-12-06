@@ -1,0 +1,77 @@
+{
+  "brand": "Port Gable Visitor Desk Assistant",
+  "networks": [
+    {
+      "name": "port_gable_desk",
+      "front_man": "port_gable_desk",
+      "hocon": "./port_gable_desk.network.json",
+      "description": "Ask about ferries, parking and events, and about bikes through Saltline Cycles & Coffee.",
+      "tags": [
+        "agentified-website",
+        "visitor-information"
+      ],
+      "sample_queries": [
+        "When is the first ferry back from Seacrest after 4 pm?",
+        "What's on this Saturday?",
+        "We arrive on the 09:20 ferry this Saturday. Can we rent 2 bikes for the day, and what would it cost?",
+        "Can you sell me a ferry ticket?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8080"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "port_gable_desk",
+    "front_man": "port_gable_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2d6a1f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "port_gable_desk",
+        "front_man": "port_gable_desk",
+        "aliases": [
+          "port_gable_desk"
+        ],
+        "url": "port_gable_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_info"
+    ]
+  }
+}

@@ -5,7 +5,8 @@
 //    and discovery files.
 // 3. Writes public/_headers so Netlify and Cloudflare Pages send the CORS and CSP
 //    headers the spec needs.
-// Usage: node scripts/agent-build.mjs [--check]
+// Usage: node scripts/agent-build.mjs [--check] [--site <dir>]
+//   --site: a folder with agent/<network>.hocon and public/ (default: this project).
 import { cp, readdir, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -13,21 +14,21 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const vendor = path.join(root, "vendor/agentify-website");
-const publicDir = path.join(root, "public");
 
-export async function buildAgent({ check = false, log = console.log } = {}) {
+export async function buildAgent({ check = false, log = console.log, site = root } = {}) {
+  const publicDir = path.join(site, "public");
   const runtime = path.join(publicDir, "runtime");
   await rm(runtime, { recursive: true, force: true });
   await cp(path.join(vendor, "runtime"), runtime, { recursive: true });
 
-  const networks = (await readdir(path.join(root, "agent"))).filter((file) => file.endsWith(".hocon"));
+  const networks = (await readdir(path.join(site, "agent"))).filter((file) => file.endsWith(".hocon"));
   if (networks.length !== 1) {
     throw new Error(`Expected one agent/*.hocon network, found ${networks.length}.`);
   }
   const network = path.basename(networks[0], ".hocon");
   const args = [
     path.join(vendor, "scripts/build_network.mjs"),
-    path.join(root, "agent", networks[0]),
+    path.join(site, "agent", networks[0]),
     "--manifest", path.join(publicDir, "agent-manifest.json"),
     "--runtime", runtime,
     "--out", path.join(publicDir, `${network}.network.json`),
@@ -51,7 +52,9 @@ export async function buildAgent({ check = false, log = console.log } = {}) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
-    await buildAgent({ check: process.argv.includes("--check") });
+    const at = process.argv.indexOf("--site");
+    const site = at > 0 ? path.resolve(process.argv[at + 1]) : root;
+    await buildAgent({ check: process.argv.includes("--check"), site });
   } catch (error) {
     console.error(error.stdout || "", error.stderr || "", error.message);
     process.exitCode = 1;
