@@ -117,6 +117,12 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
         <h2 id="assistant-heading">ask saltline</h2>
         <p>Ask about hours, coffee, bikes and rides, check what's free, or have the assistant hold bikes for you.</p>
         <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <details id="replay" class="replay">
+          <summary>No AI key? Watch a replay</summary>
+          <p>A scripted conversation that calls the same actions the assistant uses, for real: watch the hold form above fill in. Only the wording is scripted. A live assistant needs your own AI key (settings below).</p>
+          <button id="replay-play" type="button">play the replay</button>
+          <ol id="replay-log" class="replay-log" aria-live="polite"></ol>
+        </details>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

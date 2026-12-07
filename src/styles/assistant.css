@@ -87,6 +87,13 @@ body > dialog button { margin-right: 8px; }
 .assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
 
+/* "No AI key? Watch a replay." */
+.replay { margin: 16px 0; border: 1px solid #d0d7de; padding: 10px 14px; }
+.replay summary { cursor: pointer; font-weight: 600; }
+.replay-log { padding-left: 20px; display: grid; gap: 6px; }
+.replay-you { font-weight: 600; }
+.replay-call { font-family: ui-monospace, monospace; font-size: 13px; color: #59636e; overflow-wrap: anywhere; }
+
 @media (max-width: 760px) {
   .assistant-panels { grid-template-columns: 1fr; }
   /* On a phone, each detail goes under its label, so an email is not split. */

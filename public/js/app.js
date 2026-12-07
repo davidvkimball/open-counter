@@ -2,6 +2,7 @@
 // App.page object, so a hold the assistant fills in shows up in this form, and the
 // other way around.
 import { App, ShopPage } from "./shop.js";
+import { playReplay } from "./replay.js";
 
 const page = App.page;
 const $ = (selector) => document.querySelector(selector);
@@ -100,6 +101,13 @@ function init() {
     $("#lookup-result").textContent = result.ok
       ? `${result.code}: ${result.count} x ${result.bikeName} on ${result.date}, ${result.duration === "half" ? "half day" : "full day"}, ${money(result.total)} at pickup. Status: ${result.status}. ${result.policy}`
       : result.reason;
+  });
+  $("#replay-play").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    await playReplay($("#replay-log"));
+    button.disabled = false;
+    button.textContent = "play it again";
   });
   page.onChange(renderForm);
   renderForm(state);
