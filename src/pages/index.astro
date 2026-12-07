@@ -30,6 +30,14 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
         <a class="tile t-purple" href="#assistant"><strong>ask</strong><span>our AI counter</span></a>
       </nav>
       <p class="demo-note">A fictional shop, built as a demo of an open agentic website. No real holds are made.</p>
+      <aside id="today" class="today" aria-labelledby="today-h" hidden>
+        <h2 id="today-h" class="today-h">at the counter</h2>
+        <p id="today-status" class="today-status"></p>
+        <p id="today-hours" class="today-hours"></p>
+        <p id="today-for" class="today-for"></p>
+        <ul id="today-bikes" class="today-bikes"></ul>
+        <p class="today-note">Live from the same rules the assistant and the forms use.</p>
+      </aside>
     </header>
 
     <main>

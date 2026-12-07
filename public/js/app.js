@@ -88,6 +88,43 @@ function renderAvailability(result) {
   out.append(caption, list);
 }
 
+/** The hero's "at the counter" panel: open or closed now, and what is free on the next
+ *  day a rental can start, from the same rules the assistant reads. */
+function renderToday() {
+  const panel = $("#today");
+  if (!panel) return;
+  const state = page.getState();
+  const hours = state.shop.hours[ShopPage.weekday(state.today)];
+  const open = Boolean(hours.open) && page.hour >= Number(hours.open.slice(0, 2)) && page.hour < Number(hours.close.slice(0, 2));
+  $("#today-status").textContent = open ? "open now" : "closed now";
+  $("#today-status").classList.toggle("is-open", open);
+  $("#today-hours").textContent = hours.open ? `${hours.day} ${hours.open} to ${hours.close}` : `${hours.day}: closed`;
+  let avail = null;
+  for (let offset = 0; offset <= state.bookAheadDays && !avail; offset++) {
+    const result = page.checkAvailability({ date: ShopPage.addDays(state.today, offset), count: 1 });
+    if (result.ok) avail = { ...result, offset };
+  }
+  const list = $("#today-bikes");
+  list.replaceChildren();
+  if (!avail) {
+    $("#today-for").textContent = "No rental days open right now.";
+  } else {
+    const when = avail.offset === 0 ? "today" : avail.offset === 1 ? "tomorrow" : avail.weekday;
+    $("#today-for").textContent = `Free to rent ${when} (${avail.date}):`;
+    for (const bike of avail.bikes) {
+      const item = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = bike.name;
+      const count = document.createElement("b");
+      count.textContent = String(bike.free);
+      item.append(name, count);
+      if (bike.free === 0) item.className = "none";
+      list.append(item);
+    }
+  }
+  panel.hidden = false;
+}
+
 function init() {
   const state = page.getState();
   for (const input of document.querySelectorAll('input[type="date"]')) {
@@ -151,7 +188,9 @@ function init() {
     }
   });
   page.onChange(renderForm);
+  page.onChange(renderToday);
   renderForm(state);
+  renderToday();
   ready = true;
   // Every fill the assistant or the replay makes (even with the values already shown)
   // flashes the form, so the visitor sees the agent act on the page.
