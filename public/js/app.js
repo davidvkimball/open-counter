@@ -30,6 +30,10 @@ function renderQuote() {
 }
 
 let ready = false;
+// True while the visitor's own form edits run, so only the assistant's and the replay's
+// fills count as agent changes.
+let editing = false;
+let flashTimer = 0;
 
 /** A change that came from the assistant (or the replay), not from typing in the form:
  *  bring the form into view and flash it, so the visitor sees what the agent did. */
@@ -47,19 +51,17 @@ function showAgentChange() {
   section.classList.remove("agent-filled");
   void section.offsetWidth;
   section.classList.add("agent-filled");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => section.classList.remove("agent-filled"), 2000);
 }
 
 function renderForm(state) {
   const form = $("#hold-form");
-  const before = formValues();
-  const after = state.holdForm;
-  const fromOutside = ready && after.bike !== "" && (before.bike !== after.bike || before.count !== after.count || before.date !== after.date || before.duration !== after.duration);
   form.bike.value = state.holdForm.bike;
   form.count.value = String(state.holdForm.count);
   form.date.value = state.holdForm.date;
   form.duration.value = state.holdForm.duration;
   renderQuote();
-  if (fromOutside) showAgentChange();
   if (state.lastHold) {
     const h = state.lastHold;
     $("#hold-result").textContent = `Held: ${h.count} x ${h.bikeName} on ${h.date}, ${h.duration === "half" ? "half day" : "full day"}, ${money(h.total)} at pickup. Your code is ${h.code}. ${h.policy}`;
@@ -99,6 +101,10 @@ function init() {
   });
   const hold = $("#hold-form");
   hold.addEventListener("change", () => {
+    editing = true;
+    try { onHoldEdit(); } finally { editing = false; }
+  });
+  function onHoldEdit() {
     const values = formValues();
     if (values.bike && values.date) {
       const result = page.fillHoldForm(values);
@@ -106,9 +112,13 @@ function init() {
     } else {
       renderQuote();
     }
-  });
+  }
   hold.addEventListener("submit", (event) => {
     event.preventDefault();
+    editing = true;
+    try { onHoldSubmit(); } finally { editing = false; }
+  });
+  function onHoldSubmit() {
     // Hold exactly what the form shows: if the shop refuses the shown values, stop here.
     const shown = page.fillHoldForm(formValues());
     if (!shown.ok) {
@@ -117,7 +127,7 @@ function init() {
     }
     const result = page.placeHold({ name: hold.elements.namedItem("customer").value });
     if (!result.ok) $("#hold-result").textContent = result.reason;
-  });
+  }
   $("#lookup-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -143,6 +153,14 @@ function init() {
   page.onChange(renderForm);
   renderForm(state);
   ready = true;
+  // Every fill the assistant or the replay makes (even with the values already shown)
+  // flashes the form, so the visitor sees the agent act on the page.
+  const fill = page.fillHoldForm.bind(page);
+  page.fillHoldForm = (args) => {
+    const result = fill(args);
+    if (result.ok && ready && !editing) showAgentChange();
+    return result;
+  };
 }
 
 init();

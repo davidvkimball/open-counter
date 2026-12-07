@@ -69,5 +69,10 @@ export async function playReplay(list, { page = App.page, delay = 900 } = {}) {
       item.textContent = `${step.who}: ${text}`;
     }
     list.append(item);
+    // In the side panel (wide windows) keep the newest line in view inside the panel.
+    const panel = list.closest("#assistant");
+    if (panel && panel.scrollHeight > panel.clientHeight && getComputedStyle(panel).position === "sticky") {
+      panel.scrollTop = Math.max(panel.scrollTop, item.offsetTop + item.offsetHeight - panel.clientHeight + 16);
+    }
   }
 }
