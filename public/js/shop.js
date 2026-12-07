@@ -5,12 +5,16 @@
 import { SHOP, MENU, FLEET, ROUTES, DURATIONS, BOOK_AHEAD_DAYS, MAX_PER_HOLD } from "./shop-data.js";
 
 export class ShopPage {
+  static HOLDS_KEY = "saltline:holds";
+
   /**
    * :param today: Optional "YYYY-MM-DD" for tests. Defaults to today in the shop's time
    *     zone (Port Gable is on Pacific time), wherever the visitor is.
    * :param hour: Optional shop-time hour for tests. Defaults to now, or 8 when today is given.
+   * :param storage: Optional Storage (localStorage) that keeps this visitor's own holds
+   *     across reloads, so "find my hold" still works. A demo site has no server.
    */
-  constructor(today, hour) {
+  constructor(today, hour, storage) {
     const now = ShopPage.shopClock(new Date());
     this.today = today || now.date;
     this.hour = hour ?? (today ? 8 : now.hour);
@@ -19,7 +23,32 @@ export class ShopPage {
     this.holds = [];
     this.lastHold = null;
     this.listeners = new Set();
+    this.storage = storage || null;
     this.seed();
+    this.loadOwnHolds();
+  }
+
+  /** This visitor's holds from storage, skipping any whose day has passed. */
+  loadOwnHolds() {
+    try {
+      const saved = JSON.parse(this.storage?.getItem(ShopPage.HOLDS_KEY) || "[]");
+      for (const hold of Array.isArray(saved) ? saved : []) {
+        const valid = hold && /^SL-\d{4}$/.test(hold.code) && typeof hold.lastName === "string"
+          && FLEET.some((item) => item.id === hold.bike) && DURATIONS.includes(hold.duration)
+          && Number.isInteger(hold.count) && typeof hold.date === "string" && hold.date >= this.today;
+        if (valid && !this.holds.some((h) => h.code === hold.code)) this.holds.push({ ...hold, own: true });
+      }
+    } catch {
+      // Blocked or corrupt storage: start without saved holds.
+    }
+  }
+
+  saveOwnHolds() {
+    try {
+      this.storage?.setItem(ShopPage.HOLDS_KEY, JSON.stringify(this.holds.filter((h) => h.own).map(({ own, ...hold }) => hold)));
+    } catch {
+      // Storage full or blocked: the hold still exists for this visit.
+    }
   }
 
   /** Format a Date as YYYY-MM-DD in local time. */
@@ -228,8 +257,9 @@ export class ShopPage {
     do {
       code = `SL-${Math.floor(1000 + Math.random() * 9000)}`;
     } while (this.holds.some((hold) => hold.code === code));
-    const hold = { code, lastName, bike: this.form.bike, count: this.form.count, date: this.form.date, duration: this.form.duration, status: "held" };
+    const hold = { code, lastName, bike: this.form.bike, count: this.form.count, date: this.form.date, duration: this.form.duration, status: "held", own: true };
     this.holds.push(hold);
+    this.saveOwnHolds();
     this.lastHold = { code, name: check.name, ...check.quote, policy: SHOP.holdPolicy };
     this.form = { bike: "", count: 1, date: "", duration: "full" };
     this.changed();
@@ -249,6 +279,14 @@ export class ShopPage {
 }
 
 /** The one page object the page script, the actions and the assistant mount share. */
+function browserStorage() {
+  try {
+    return globalThis.localStorage || null;
+  } catch {
+    return null; // Sandboxed or private pages can refuse storage.
+  }
+}
+
 export const App = {
-  page: new ShopPage(),
+  page: new ShopPage(undefined, undefined, browserStorage()),
 };
