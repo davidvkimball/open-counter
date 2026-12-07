@@ -109,5 +109,5 @@ footer a { color: #fff; }
 /* The hero's way into the no-key replay. */
 .watch { margin: 0 0 12px; }
 .watch-link { display: inline-block; background: #fff; color: var(--ink); padding: 10px 18px; font-weight: 600; text-decoration: none; }
-.watch-link::after { content: " \2192"; }
+.watch-link::after { content: "\00a0\2192"; }
 .watch-link:hover, .watch-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
