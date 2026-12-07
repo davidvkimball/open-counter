@@ -11,22 +11,21 @@ export const REPLAY_NAME = "Sam Ortiz";
 
 const money = (value) => `$${value.toFixed(2)}`;
 
-/** The next open Saturday at least two days out (or else the next open day), within the booking window. */
-export function replayDate(state) {
-  for (let ahead = 2; ahead <= state.bookAheadDays; ahead += 1) {
-    const day = ShopPage.addDays(state.today, ahead);
-    if (ShopPage.weekday(day) === 6 && SHOP.hours[6].open) return day;
-  }
-  for (let ahead = 1; ahead <= state.bookAheadDays; ahead += 1) {
-    const day = ShopPage.addDays(state.today, ahead);
-    if (SHOP.hours[ShopPage.weekday(day)].open) return day;
-  }
-  return state.today;
+/** The first open Saturday at least two days out with 2 e-bikes free (or else the first
+ *  open day with 2 free, or else the first Saturday), within the booking window. Without a
+ *  page it ignores what is free. */
+export function replayDate(state, page = null) {
+  const free = (day) => !page || page.freeCount("ebike", day) >= 2;
+  const days = [];
+  for (let ahead = 1; ahead <= state.bookAheadDays; ahead += 1) days.push(ShopPage.addDays(state.today, ahead));
+  const saturdays = days.filter((day, i) => i >= 1 && ShopPage.weekday(day) === 6 && SHOP.hours[6].open);
+  const open = days.filter((day) => SHOP.hours[ShopPage.weekday(day)].open);
+  return saturdays.find(free) || open.find(free) || saturdays[0] || open[0] || state.today;
 }
 
 /** The replay as a list of steps. Each step is {who, text} or {call, args, run}. */
 export function replaySteps(page) {
-  const date = replayDate(page.getState());
+  const date = replayDate(page.getState(), page);
   return [
     { who: "you", text: `We're two adults coming over on the ferry on ${date}. Any e-bikes free for the day?` },
     { call: "website_check_availability", args: { date, count: 2 }, run: () => page.checkAvailability({ date, count: 2 }) },
@@ -71,11 +70,13 @@ export function replaySteps(page) {
       args: { name: REPLAY_NAME, expectedVersion: "(from the fill)" },
       confirm: () => {
         const quote = page.quote(page.getState().holdForm);
+        // Nothing to confirm when the hold would be refused: the call then shows why.
         return quote.ok
           ? `Place this hold?\n\n${quote.count} x ${quote.bikeName}, ${quote.duration === "half" ? "half day" : "full day"}, ${quote.date}\n${money(quote.total)} paid at pickup, under ${REPLAY_NAME}.\n\n(A demo shop: no real hold is made.)`
-          : quote.reason;
+          : null;
       },
-      run: () => page.placeHold({ name: REPLAY_NAME, expectedVersion: page.getState().version }),
+      // A replay hold lasts for this visit only, so replays do not use up bikes after a reload.
+      run: () => page.placeHold({ name: REPLAY_NAME, expectedVersion: page.getState().version, remember: false }),
     },
     {
       who: "saltline",
@@ -94,7 +95,8 @@ export async function playReplay(list, { page = App.page, delay = 900, confirm =
   for (const step of replaySteps(page)) {
     await new Promise((resolve) => setTimeout(resolve, delay));
     const item = document.createElement("li");
-    if (step.call && step.confirm && !confirm(step.confirm())) {
+    const question = step.call && step.confirm ? step.confirm() : null;
+    if (question !== null && !confirm(question)) {
       item.className = "replay-call";
       item.textContent = `you declined in the confirmation dialog: ${step.call} was not called, nothing was held.`;
       list.append(item);

@@ -263,8 +263,10 @@ export class ShopPage {
     return { ok: true, name: cleanName, quote };
   }
 
-  /** Place the hold in the form. Irreversible from the page: only the shop can cancel. */
-  placeHold({ name, expectedVersion }) {
+  /** Place the hold in the form. Irreversible from the page: only the shop can cancel.
+   *  remember: false keeps it for this visit only (the no-key replay uses that, so playing
+   *  the replay does not use up bikes after a reload). */
+  placeHold({ name, expectedVersion, remember = true }) {
     const check = this.checkHold({ name, expectedVersion });
     if (!check.ok) return check;
     const lastName = check.name.split(/\s+/).pop();
@@ -272,9 +274,9 @@ export class ShopPage {
     do {
       code = `SL-${Math.floor(1000 + Math.random() * 9000)}`;
     } while (this.holds.some((hold) => hold.code === code));
-    const hold = { code, lastName, bike: this.form.bike, count: this.form.count, date: this.form.date, duration: this.form.duration, status: "held", own: true };
+    const hold = { code, lastName, bike: this.form.bike, count: this.form.count, date: this.form.date, duration: this.form.duration, status: "held", own: remember };
     this.holds.push(hold);
-    this.saveOwnHolds();
+    if (remember) this.saveOwnHolds();
     this.lastHold = { code, name: check.name, ...check.quote, policy: SHOP.holdPolicy };
     this.form = { bike: "", count: 1, date: "", duration: "full" };
     this.changed();

@@ -33,12 +33,44 @@ test("the replay picks an open Saturday ahead and its actions really change the 
   assert.match(said.at(-1), new RegExp(`Your code is ${hold.code}`));
 });
 
-test("when the e-bikes are already taken, the replay's fill is refused (playReplay then ends after the assistant's answer)", () => {
+test("when that Saturday's e-bikes are taken, the replay asks about the next Saturday", () => {
   const page = new ShopPage("2026-12-06");
-  // Take every e-bike on the replay's Saturday first.
   page.fillHoldForm({ bike: "ebike", count: 4, date: "2026-12-12", duration: "full" });
   assert.equal(page.placeHold({ name: "Ada Lovelace" }).ok, true);
-  const steps = replaySteps(page);
-  const fill = steps.find((s) => s.call === "website_fill_hold_form");
-  assert.equal(fill.run().ok, false);
+  assert.equal(replayDate(page.getState(), page), "2026-12-19");
+  const fill = replaySteps(page).find((s) => s.call === "website_fill_hold_form");
+  assert.equal(fill.run().ok, true);
+});
+
+test("the replay runs to a placed hold whatever weekday it is played on", () => {
+  for (let day = 6; day <= 12; day++) {
+    const today = `2026-12-${String(day).padStart(2, "0")}`;
+    const page = new ShopPage(today);
+    let last = null;
+    for (const step of replaySteps(page)) {
+      if (!step.call) continue;
+      last = step.run();
+      assert.equal(last.ok, true, `${today} ${step.call}: ${last.reason}`);
+    }
+    assert.match(last.code, /^SL-\d{4}$/);
+  }
+});
+
+test("a replay hold is not saved, so it is gone after a reload, and replaying again still works", () => {
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
+  const page = new ShopPage("2026-12-06", 8, storage);
+  for (let round = 0; round < 3; round++) {
+    let last = null;
+    for (const step of replaySteps(page)) if (step.call) last = step.run();
+    assert.equal(last.ok, true, `replay ${round + 1}: ${last.reason}`);
+  }
+  assert.equal(store.get(ShopPage.HOLDS_KEY) ?? null, null, "replay holds were saved");
+  assert.equal(new ShopPage("2026-12-06", 8, storage).freeCount("ebike", "2026-12-12"), 4);
+});
+
+test("no confirmation dialog when the hold would be refused", () => {
+  const page = new ShopPage("2026-12-06");
+  const place = replaySteps(page).find((s) => s.call === "website_place_hold");
+  assert.equal(place.confirm(), null); // the form is empty, so there is nothing to confirm
 });

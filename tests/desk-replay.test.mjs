@@ -10,6 +10,7 @@ test("the desk replay asks about the next Saturday at least two days out", () =>
   assert.equal(nextSaturday(new Date(2026, 11, 10)), "2026-12-12"); // Thursday, two days before
   assert.equal(nextSaturday(new Date(2026, 11, 11)), "2026-12-19"); // Friday: tomorrow is too soon
   assert.equal(nextSaturday(new Date(2026, 11, 29)), "2027-01-02"); // across the new year
+  assert.equal(nextSaturday(new Date("2026-12-12T12:00:00")), "2026-12-19"); // the Saturday after a Saturday
 });
 
 test("the consent card shows the request, cut to 140 characters", () => {

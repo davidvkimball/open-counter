@@ -93,6 +93,9 @@ function renderAvailability(result) {
 function renderToday() {
   const panel = $("#today");
   if (!panel) return;
+  // Keep the shop's hour current in a tab left open (opening hours, the 11:00 rental cutoff).
+  const now = ShopPage.shopClock(new Date());
+  if (now.date === page.today) page.hour = now.hour;
   const state = page.getState();
   const hours = state.shop.hours[ShopPage.weekday(state.today)];
   const open = Boolean(hours.open) && page.hour >= Number(hours.open.slice(0, 2)) && page.hour < Number(hours.close.slice(0, 2));
@@ -198,6 +201,8 @@ function init() {
   });
   page.onChange(renderForm);
   page.onChange(renderToday);
+  setInterval(renderToday, 60_000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderToday(); });
   renderForm(state);
   renderToday();
   ready = true;
