@@ -28,24 +28,39 @@ export class ShopPage {
     this.loadOwnHolds();
   }
 
-  /** This visitor's holds from storage, skipping any whose day has passed. */
-  loadOwnHolds() {
+  /** Saved holds that pass the same rules as a new hold; anything else is ignored. */
+  readSavedHolds() {
     try {
       const saved = JSON.parse(this.storage?.getItem(ShopPage.HOLDS_KEY) || "[]");
-      for (const hold of Array.isArray(saved) ? saved : []) {
-        const valid = hold && /^SL-\d{4}$/.test(hold.code) && typeof hold.lastName === "string"
-          && FLEET.some((item) => item.id === hold.bike) && DURATIONS.includes(hold.duration)
-          && Number.isInteger(hold.count) && typeof hold.date === "string" && hold.date >= this.today;
-        if (valid && !this.holds.some((h) => h.code === hold.code)) this.holds.push({ ...hold, own: true });
-      }
+      if (!Array.isArray(saved)) return [];
+      const last = ShopPage.addDays(this.today, BOOK_AHEAD_DAYS);
+      return saved
+        .filter((h) => h && typeof h === "object"
+          && typeof h.code === "string" && /^SL-\d{4}$/.test(h.code)
+          && typeof h.lastName === "string" && h.lastName.length > 0 && h.lastName.length <= 60
+          && FLEET.some((item) => item.id === h.bike) && DURATIONS.includes(h.duration)
+          && Number.isInteger(h.count) && h.count >= 1 && h.count <= MAX_PER_HOLD
+          && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && h.date >= this.today && h.date <= last
+          && h.status === "held")
+        .map((h) => ({ code: h.code, lastName: h.lastName, bike: h.bike, count: h.count, date: h.date, duration: h.duration, status: "held", own: true }));
     } catch {
-      // Blocked or corrupt storage: start without saved holds.
+      return []; // Blocked or corrupt storage: start without saved holds.
     }
   }
 
+  /** This visitor's holds from storage (skipping past ones), so "find my hold" works after a reload. */
+  loadOwnHolds() {
+    for (const hold of this.readSavedHolds()) {
+      if (!this.holds.some((h) => h.code === hold.code)) this.holds.push(hold);
+    }
+  }
+
+  /** Save this visitor's holds, merged with any another tab saved meanwhile. */
   saveOwnHolds() {
     try {
-      this.storage?.setItem(ShopPage.HOLDS_KEY, JSON.stringify(this.holds.filter((h) => h.own).map(({ own, ...hold }) => hold)));
+      const merged = new Map(this.readSavedHolds().map((h) => [h.code, h]));
+      for (const h of this.holds) if (h.own) merged.set(h.code, h);
+      this.storage?.setItem(ShopPage.HOLDS_KEY, JSON.stringify([...merged.values()].map(({ own, ...hold }) => hold)));
     } catch {
       // Storage full or blocked: the hold still exists for this visit.
     }

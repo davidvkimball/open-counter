@@ -9,7 +9,7 @@
 // Usage: node scripts/agent-build.mjs [--check] [--site <dir>]
 //   --site: a folder with agent/<network>.hocon and public/ (default: this project).
 import { cp, readdir, rm, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,7 @@ const root = path.resolve(here, "..");
 // In this repo the vendored build sits at the project root; in the published package
 // (packages/astro-open-counter) it is copied next to this file.
 const vendor = [path.join(here, "vendor/agentify-website"), path.join(root, "vendor/agentify-website")].find((dir) => existsSync(dir));
+if (!vendor) throw new Error(`agent-build: the vendored agentify-website build is missing (looked next to ${here} and in ${root}).`);
 
 export async function buildAgent({ check = false, log = console.log, site = root } = {}) {
   const publicDir = path.join(site, "public");
@@ -55,7 +56,9 @@ export async function buildAgent({ check = false, log = console.log, site = root
   return { network };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Run as a command. Compare real paths: package managers start bins through symlinks.
+const invoked = process.argv[1] && existsSync(process.argv[1]) ? realpathSync(process.argv[1]) : "";
+if (invoked === realpathSync(fileURLToPath(import.meta.url))) {
   try {
     const at = process.argv.indexOf("--site");
     // Default site: this repo, or the current folder when run from the published package.

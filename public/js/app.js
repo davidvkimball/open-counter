@@ -104,10 +104,17 @@ function init() {
   });
   $("#replay-play").addEventListener("click", async (event) => {
     const button = event.currentTarget;
+    // The replay fills the hold form; keep the visitor from submitting it mid-replay.
+    const submit = hold.querySelector('button[type="submit"], button:not([type])');
     button.disabled = true;
-    await playReplay($("#replay-log"));
-    button.disabled = false;
-    button.textContent = "play it again";
+    if (submit) submit.disabled = true;
+    try {
+      await playReplay($("#replay-log"));
+    } finally {
+      button.disabled = false;
+      if (submit) submit.disabled = false;
+      button.textContent = "play it again";
+    }
   });
   page.onChange(renderForm);
   renderForm(state);
