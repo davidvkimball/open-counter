@@ -48,7 +48,7 @@ The network URL is `https://<host>/saltline_counter`.
 | 1. Two-agent network and manifest on ordinary static hosting | `agent/saltline_counter.hocon` (front agent `saltline_counter`, specialist `ride_planner`), `public/agent-manifest.json`, `links.json`, `_headers` (CORS) | `pnpm test` runs the official build check on both sites |
 | 2. Runs in the browser with the site's default router and with the visitor's own key | official runtime in `public/runtime/`, settings panel on the page | live check with a real key (see the video) |
 | 3. Calls an internal agent and a grounded capability | `ride_planner` delegation; five site actions in `public/site-actions.js` that call the same `ShopPage` methods as the page's forms | `tests/agentified.test.mjs` |
-| 4. Loads a named network from a second origin after approval | `peers/visitor-desk/` calls `/saltline_counter` after a consent card | `pnpm check:link` (official partner check), linking tests |
+| 4. Loads a named network from a second origin after approval | `peers/visitor-desk/` calls `/saltline_counter` after a consent card, and Saltline calls the desk's `/port_gable_desk` for ferry times | `pnpm check:link` and `check_partner.mjs` the other way (official partner check), linking tests in both directions |
 | 5. The peer never gets the key or changes the router | Saltline's network runs on the desk visitor's model | linking tests L2, L4, L12 |
 | 6. Private context does not reach the peer | network rules plus the bridge's read-only actions | linking test L13 |
 | 7. Fails closed: invalid network, cycle, over budget, denied origin | runtime checks plus the build, which refuses an invalid network | linking tests L9, L5, L6, L7, L14, L10 |
@@ -62,7 +62,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 45 tests with a scripted model
+pnpm test         # astro build, both network checks, 56 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
@@ -74,6 +74,7 @@ To chat, open **AI model settings** in the assistant section and paste a key for
 - Saltline's network then runs in the desk visitor's browser, on that visitor's key and model, within the desk's step limit. It gets only the reads Saltline's bridge shares (`get_shop_state`, `check_availability`), each run in a hidden frame on Saltline's origin. Holds stay on Saltline's own page.
 - The desk's rules tell its assistant never to put names, emails, phone numbers or hold codes in a request. The runtime does not filter requests, so the visitor checks the card.
 - **No AI key?** The desk has its own "Watch a replay": the wording is scripted, but the consent card is real, and after **Allow** the page really opens Saltline's bridge on Saltline's origin and reads e-bike availability for the next Saturday. **Don't allow** sends nothing.
+- **The link goes both ways.** Saltline's assistant asks the desk about ferry times ("Which boat back to Seacrest after a half-day ride from 10:00?"), with the same card first. If the desk's network would then call Saltline back, the runtime skips that call (no loops). The linking tests run every check in both directions.
 - Other sites can call the desk too, at `https://<desk host>/port_gable_desk`.
 
 Try both on one machine (two host names, so the runtime's key cookie does not cross):
@@ -83,9 +84,10 @@ pnpm build && pnpm agent:build
 pnpm serve:shop     # http://127.0.0.1:8080/
 pnpm serve:desk     # http://localhost:8081/
 pnpm check:link     # official partner check: can the desk call Saltline?
+node vendor/agentify-website/scripts/check_partner.mjs http://localhost:8081/port_gable_desk --origin http://127.0.0.1:8080   # and Saltline call the desk?
 ```
 
-Before hosting, point the desk at Saltline's real address, and Saltline's footer link at the desk's, then rebuild:
+Before hosting, point each site at the other's real address (the desk's network, manifest and links; Saltline's network, manifest, shop data and footer link), then rebuild:
 
 ```shell
 node scripts/set-partner-origin.mjs https://<saltline host> https://<desk host>
