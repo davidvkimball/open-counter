@@ -16,7 +16,8 @@
         "Which ride is good for two adults and a 7 year old, and what bikes would we need?",
         "Do you have 3 e-bikes free this Saturday for a full day? What would it cost?",
         "Hold 2 beach cruisers for a half day next Sunday under the name Sam Ortiz.",
-        "Can I order two lattes ahead for pickup at 9?"
+        "Can I order two lattes ahead for pickup at 9?",
+        "We want to catch a ferry back to Seacrest after a half-day ride from 10:00. Which boat should we aim for?"
       ]
     }
   ],
@@ -25,11 +26,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls no partner sites yet. Other sites may call this network and read its public shop data through the bridge."
+    "note": "Calls the Port Gable Visitor Desk (in allowed_peers) for ferry times, after the visitor agrees. Other sites may call this network and read its public shop data through the bridge."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

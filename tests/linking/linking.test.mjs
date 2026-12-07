@@ -25,10 +25,14 @@ import { safeName } from "../../vendor/agentify-website/runtime/runner.js";
 import { ExampleWeb } from "./example_web.mjs";
 import { MockRouter } from "./mock_router.mjs";
 
-// Saltline's origin as the desk names it, so these tests follow scripts/set-partner-origin.mjs.
+// Saltline's origin as the desk names it, and the desk's as Saltline names it, so these
+// tests follow scripts/set-partner-origin.mjs.
 const SALTLINE_ORIGIN = JSON.parse(
   await readFile(new URL("../../peers/visitor-desk/public/agent-manifest.json", import.meta.url), "utf8"),
 ).allowed_peers[0];
+const DESK_ORIGIN = JSON.parse(
+  await readFile(new URL("../../public/agent-manifest.json", import.meta.url), "utf8"),
+).allowed_peers[0] || "http://localhost:8081";
 
 /**
  * Runs visitor turns in which one site's network calls another's, and checks what each
@@ -70,7 +74,7 @@ class LinkingTest {
    */
   static ORIGINS = {
     saltline: SALTLINE_ORIGIN,
-    desk: "http://localhost:8081",
+    desk: DESK_ORIGIN,
     caller: "http://localhost:8082",
   };
 
@@ -94,6 +98,13 @@ class LinkingTest {
       partnerUrl: `${SALTLINE_ORIGIN}/saltline_counter`,
       message: "We come over on the 08:30 ferry from Seacrest this Saturday. Can we rent 2 bikes for the day, and what would it cost?",
       request: "Which bikes are free for 2 riders for a full day this Saturday, and what would they cost?",
+    },
+    "saltline-to-desk": {
+      caller: "saltline",
+      partner: "desk",
+      partnerUrl: `${DESK_ORIGIN}/port_gable_desk`,
+      message: "We want to catch a ferry back to Seacrest after a half-day ride from 10:00. Which boat should we aim for?",
+      request: "Which ferries leave Port Gable for Seacrest after 14:00 today, and what is the walk-on fare?",
     },
   };
 
@@ -344,18 +355,23 @@ class LinkingTest {
    * when the site has none.
    *
    * :param role: The partner's role.
-   * :return: {tool, key, args}, with a key the read's result must have, or null.
+   * :return: {tool, key, args, reportsOk}, with a key the read's result must have and whether
+   *   the result carries ok: true, or null.
    */
   static async readFor(role) {
     if (role === "saltline") {
       return {
         tool: "website_check_availability",
         key: "bikes",
+        reportsOk: true,
         args: {
           date: await LinkingTest.openDay(),
           count: 2,
         },
       };
+    }
+    if (role === "desk") {
+      return { tool: "website_get_desk_info", key: "desk", args: {}, reportsOk: false }; // plain facts, no ok field
     }
     return null;
   }
@@ -849,7 +865,7 @@ class LinkingTest {
     assert.equal(partnerChats.length, 2, "Expected the partner's call and its answer after the read.");
     const result = partnerChats[1].toolResults[0];
     assert.match(result, /"status":"succeeded"/, result);
-    assert.match(result, /"ok":true/, result);
+    if (read.reportsOk) assert.match(result, /"ok":true/, result);
     const keys = Object.keys(JSON.parse(partnerChats[1].lastToolResult).result).join(",");
     assert.ok(keys.includes(read.key), `The read's result has no ${read.key}: ${keys}`);
     assert.equal(run.result.text, `CALLER_FINAL: PARTNER_ANSWER: ${read.tool} said status succeeded; result keys ${keys}`);

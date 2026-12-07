@@ -36,7 +36,17 @@ if (deskOrigin) {
   const pagePath = path.join(root, "src/pages/index.astro");
   const pageText = await readFile(pagePath, "utf8");
   await writeFile(pagePath, pageText.replace(/(<a id="desk-link" href=")[^"]*(")/, `$1${deskOrigin}/$2`));
-  console.log(`Saltline's page now links to the desk at ${deskOrigin}/ (run pnpm build).`);
+  // Saltline calls the desk too (ferry times): its network, manifest and shop data name the desk.
+  const saltManifestPath = path.join(root, "public/agent-manifest.json");
+  const deskCurrent = JSON.parse(await readFile(saltManifestPath, "utf8")).allowed_peers[0];
+  if (deskCurrent) {
+    for (const file of [path.join(root, "agent/saltline_counter.hocon"), saltManifestPath, path.join(root, "public/js/shop-data.js")]) {
+      const text = await readFile(file, "utf8");
+      await writeFile(file, text.split(deskCurrent).join(deskOrigin));
+    }
+  }
+  await buildAgent({});
+  console.log(`Saltline's page links to the desk at ${deskOrigin}/ and its assistant calls ${deskOrigin}/port_gable_desk (run pnpm build).`);
 }
 await buildAgent({ site: desk });
 console.log(`Desk now calls ${next}/saltline_counter (was ${current}).`);

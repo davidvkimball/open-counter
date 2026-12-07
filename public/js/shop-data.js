@@ -8,6 +8,8 @@ export const SHOP = {
   address: "14 Ferry Landing Road, Port Gable",
   phone: "(360) 555-0142",
   email: "hello@saltline.example",
+  // The partner site the assistant asks about ferries (set by scripts/set-partner-origin.mjs).
+  partners: [{ name: "Port Gable Visitor Desk", page: "http://localhost:8081/", asks: "ferry times and fares" }],
   // 0 is Sunday. null means closed all day.
   hours: [
     { day: "Sunday", open: "08:00", close: "16:00" },
