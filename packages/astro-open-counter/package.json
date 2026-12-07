@@ -1,0 +1,34 @@
+{
+  "name": "astro-open-counter",
+  "version": "0.1.0",
+  "description": "Astro integration: builds and validates an open agentic website (Worldwide Agentic Web MVP spec) on every dev and build run, so a broken agent network fails the build.",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "bin": {
+    "open-counter-build": "./agent-build.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "agent-build.mjs",
+    "vendor",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node prepack.mjs"
+  },
+  "keywords": [
+    "astro-integration",
+    "withastro",
+    "agentic-web",
+    "ai-agents",
+    "nsdeploy"
+  ],
+  "peerDependencies": {
+    "astro": ">=5"
+  },
+  "license": "Apache-2.0"
+}

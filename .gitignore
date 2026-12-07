@@ -5,3 +5,10 @@ dist/
 .env.*
 public/runtime/
 peers/*/public/runtime/
+
+# Copied in by packages/astro-open-counter/prepack.mjs
+packages/astro-open-counter/vendor/
+packages/astro-open-counter/agent-build.mjs
+packages/astro-open-counter/LICENSE
+packages/astro-open-counter/NOTICE
+*.tgz

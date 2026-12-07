@@ -8,7 +8,7 @@
 //
 // Options:
 //   site:  folder holding agent/ and public/ (default: the Astro project root)
-//   check: also run the official build's strict --check pass (default: false)
+//   check: after building, also run the official build's --check pass (default: false)
 import { fileURLToPath } from "node:url";
 import { buildAgent } from "../scripts/agent-build.mjs";
 
@@ -17,11 +17,10 @@ export default function agenticWeb({ site, check = false } = {}) {
     name: "open-counter-agentic-web",
     hooks: {
       "astro:config:setup": async ({ config, logger }) => {
-        const { network } = await buildAgent({
-          site: site ?? fileURLToPath(config.root),
-          check,
-          log: (text) => logger.debug(text),
-        });
+        const where = site ?? fileURLToPath(config.root);
+        const { network } = await buildAgent({ site: where, log: (text) => logger.debug(text) });
+        // The official --check pass verifies the files the build just wrote, so it runs second.
+        if (check) await buildAgent({ site: where, check: true, log: (text) => logger.debug(text) });
         logger.info(`Agent network "${network}" built and validated.`);
       },
     },

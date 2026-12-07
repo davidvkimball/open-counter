@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Builds the open agentic website files into public/ before Astro copies them to dist/.
 // 1. Copies the vendored browser runtime to public/runtime.
 // 2. Turns agent/<network>.hocon into public/<network>.network.json with the official
@@ -8,12 +9,16 @@
 // Usage: node scripts/agent-build.mjs [--check] [--site <dir>]
 //   --site: a folder with agent/<network>.hocon and public/ (default: this project).
 import { cp, readdir, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const vendor = path.join(root, "vendor/agentify-website");
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+// In this repo the vendored build sits at the project root; in the published package
+// (packages/astro-open-counter) it is copied next to this file.
+const vendor = [path.join(here, "vendor/agentify-website"), path.join(root, "vendor/agentify-website")].find((dir) => existsSync(dir));
 
 export async function buildAgent({ check = false, log = console.log, site = root } = {}) {
   const publicDir = path.join(site, "public");
@@ -53,7 +58,9 @@ export async function buildAgent({ check = false, log = console.log, site = root
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     const at = process.argv.indexOf("--site");
-    const site = at > 0 ? path.resolve(process.argv[at + 1]) : root;
+    // Default site: this repo, or the current folder when run from the published package.
+    const packaged = vendor.startsWith(path.join(here, "vendor"));
+    const site = at > 0 ? path.resolve(process.argv[at + 1]) : packaged ? process.cwd() : root;
     await buildAgent({ check: process.argv.includes("--check"), site });
   } catch (error) {
     console.error(error.stdout || "", error.stderr || "", error.message);

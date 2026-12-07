@@ -79,7 +79,26 @@ node scripts/set-partner-origin.mjs https://<saltline host>
 
 ### Reuse the build check in another Astro site
 
-`integrations/agentic-web.mjs` works in any Astro project with `agent/<network>.hocon` and `public/agent-manifest.json`. Copy `integrations/`, `scripts/agent-build.mjs` and `vendor/agentify-website/` into your project, then:
+The build check is packaged as **astro-open-counter** in `packages/astro-open-counter/` (Apache 2.0). It works in any Astro project with `agent/<network>.hocon` and `public/agent-manifest.json`:
+
+```sh
+pnpm add -D astro-open-counter   # once published; until then build a tarball:
+cd packages/astro-open-counter && pnpm pack   # then pnpm add -D ./astro-open-counter-0.1.0.tgz in your site
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import openCounter from "astro-open-counter";
+
+export default defineConfig({
+  integrations: [openCounter()], // options: { site: "path/to/folder", check: true }
+});
+```
+
+`pnpm pack` copies the build script and the vendored agentify-website build into the package first (`prepack.mjs`), so the repo keeps one copy. Checked Dec 6, 2026: the packed tarball installed into a fresh copy of the Saltline site builds it with `check: true`, and its `open-counter-build` command works for non-Astro sites.
+
+Or, without the package, copy `integrations/`, `scripts/agent-build.mjs` and `vendor/agentify-website/` into your project, then:
 
 ```js
 // astro.config.mjs
