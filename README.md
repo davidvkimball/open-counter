@@ -95,7 +95,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 56 tests with a scripted model
+pnpm test         # astro build, both network checks, 57 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
@@ -134,6 +134,8 @@ pnpm build
 3. Edit `agent/<network>.hocon` and `public/agent-manifest.json`.
 4. `pnpm build` and deploy `dist/` anywhere static.
 
+The smallest working example is the visitor desk in `peers/visitor-desk/`: plain HTML, one network, one read action (`get_desk_info`), one partner. Your business logic and actions are yours to write; what Open Counter gives you is the build that compiles and checks the network, the bridge and the headers, and the patterns above.
+
 ### Reuse the build check in another Astro site
 
 The build check is packaged as **astro-open-counter** in `packages/astro-open-counter/` (Apache 2.0). It works in any Astro project with `agent/<network>.hocon` and `public/agent-manifest.json`:
@@ -153,7 +155,7 @@ export default defineConfig({
 });
 ```
 
-`pnpm pack` copies the build script and the vendored agentify-website build into the package first (`prepack.mjs`), so the repo keeps one copy. Checked Dec 6, 2026: the packed tarball installed into a fresh copy of the Saltline site builds it with `check: true`, and its `open-counter-build` command works for non-Astro sites.
+`pnpm pack` copies the build script and the vendored agentify-website build into the package first (`prepack.mjs`), so the repo keeps one copy. Checked Dec 6, 2026: the packed tarball installed into a fresh copy of the Saltline site builds it with `check: true`, and its `open-counter-build` command works for non-Astro sites. `tests/package.test.mjs` keeps that true: it lays the package out as `pnpm pack` does, builds a copy of the visitor desk (no Astro) with `open-counter-build`, and checks that a copy naming a missing agent fails the build.
 
 Or, without the package, copy `integrations/`, `scripts/agent-build.mjs` and `vendor/agentify-website/` into your project, then:
 
