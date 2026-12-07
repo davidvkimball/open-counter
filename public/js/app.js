@@ -29,13 +29,37 @@ function renderQuote() {
   out.textContent = quote.ok ? `${quote.count} x ${quote.bikeName}: ${money(quote.total)}, paid at pickup.` : quote.reason;
 }
 
+let ready = false;
+
+/** A change that came from the assistant (or the replay), not from typing in the form:
+ *  bring the form into view and flash it, so the visitor sees what the agent did. */
+function showAgentChange() {
+  const section = $("#hold");
+  const form = $("#hold-form");
+  const rect = form.getBoundingClientRect();
+  // Only beside the side-by-side assistant (wide windows); on narrow screens scrolling
+  // would carry the conversation out of view, and the flash is enough.
+  const sideBySide = window.matchMedia("(min-width: 1240px)").matches;
+  if (sideBySide && (rect.top < 0 || rect.bottom > window.innerHeight)) {
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    form.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" });
+  }
+  section.classList.remove("agent-filled");
+  void section.offsetWidth;
+  section.classList.add("agent-filled");
+}
+
 function renderForm(state) {
   const form = $("#hold-form");
+  const before = formValues();
+  const after = state.holdForm;
+  const fromOutside = ready && after.bike !== "" && (before.bike !== after.bike || before.count !== after.count || before.date !== after.date || before.duration !== after.duration);
   form.bike.value = state.holdForm.bike;
   form.count.value = String(state.holdForm.count);
   form.date.value = state.holdForm.date;
   form.duration.value = state.holdForm.duration;
   renderQuote();
+  if (fromOutside) showAgentChange();
   if (state.lastHold) {
     const h = state.lastHold;
     $("#hold-result").textContent = `Held: ${h.count} x ${h.bikeName} on ${h.date}, ${h.duration === "half" ? "half day" : "full day"}, ${money(h.total)} at pickup. Your code is ${h.code}. ${h.policy}`;
@@ -118,6 +142,7 @@ function init() {
   });
   page.onChange(renderForm);
   renderForm(state);
+  ready = true;
 }
 
 init();
