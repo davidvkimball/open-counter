@@ -66,6 +66,12 @@ function askConsent(list, partner, host, request) {
   card.append(title, sent, note, actions);
   list.append(card);
   keepInView(list, card);
+  // Stacked layout (narrow screens): the card waits for a click, so bring it on screen.
+  const panel = list.closest("#assistant");
+  if (!panel || getComputedStyle(panel).position !== "sticky") {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    card.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }
   allow.focus({ preventScroll: true });
   return new Promise((resolve) => {
     const done = (ok) => {
