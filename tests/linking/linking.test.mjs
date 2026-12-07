@@ -92,7 +92,7 @@ class LinkingTest {
       caller: "desk",
       partner: "saltline",
       partnerUrl: `${SALTLINE_ORIGIN}/saltline_counter`,
-      message: "We arrive on the 09:20 ferry this Saturday. Can we rent 2 bikes for the day, and what would it cost?",
+      message: "We come over on the 08:30 ferry from Seacrest this Saturday. Can we rent 2 bikes for the day, and what would it cost?",
       request: "Which bikes are free for 2 riders for a full day this Saturday, and what would they cost?",
     },
   };
