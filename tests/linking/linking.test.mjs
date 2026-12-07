@@ -413,6 +413,17 @@ class LinkingTest {
     const web = new ExampleWeb(router, new URL(LinkingTest.ROUTER).origin, LinkingTest.KEY);
     LinkingTest.serveAll(web, sites);
     const caller = await LinkingTest.readSite(sites.caller);
+    // The fixture names the desk at its local address; after set-partner-origin the desk is
+    // served at its hosted origin, so serve the fixture pointing there.
+    const FIXTURE_DESK = "http://localhost:8081";
+    if (LinkingTest.ORIGINS.desk !== FIXTURE_DESK) {
+      const swap = (value) => JSON.parse(JSON.stringify(value).split(FIXTURE_DESK).join(LinkingTest.ORIGINS.desk));
+      caller.config = swap(caller.config);
+      caller.manifest = swap(caller.manifest);
+      caller.network = new AgentNetwork(caller.config, caller.name);
+      web.replace(`${callerOrigin}/${caller.file}`, caller.config);
+      web.replace(`${callerOrigin}/agent-manifest.json`, caller.manifest);
+    }
     const desk = await LinkingTest.readSite(sites.desk);
     const saltline = await LinkingTest.readSite(sites.saltline);
     assert.ok(LinkingTest.lists(caller.config, deskUrl), `The fixture caller does not call ${deskUrl}.`);
