@@ -62,7 +62,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 40 tests with a scripted model
+pnpm test         # astro build, both network checks, 42 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
@@ -73,6 +73,7 @@ To chat, open **AI model settings** in the assistant section and paste a key for
 
 - Saltline's network then runs in the desk visitor's browser, on that visitor's key and model, within the desk's step limit. It gets only the reads Saltline's bridge shares (`get_shop_state`, `check_availability`), each run in a hidden frame on Saltline's origin. Holds stay on Saltline's own page.
 - The desk's rules tell its assistant never to put names, emails, phone numbers or hold codes in a request. The runtime does not filter requests, so the visitor checks the card.
+- **No AI key?** The desk has its own "Watch a replay": the wording is scripted, but the consent card is real, and after **Allow** the page really opens Saltline's bridge on Saltline's origin and reads e-bike availability for the next Saturday. **Don't allow** sends nothing.
 - Other sites can call the desk too, at `https://<desk host>/port_gable_desk`.
 
 Try both on one machine (two host names, so the runtime's key cookie does not cross):
