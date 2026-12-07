@@ -1,10 +1,13 @@
 // "No AI key? Watch a replay." A scripted conversation that calls the same page actions the
 // assistant's tools call (App.page.checkAvailability and App.page.fillHoldForm), for real,
 // so the page's forms change as it plays. Only the assistant's wording is scripted; the
-// numbers come from the shop's rules. It stops before placing a hold, which needs the
-// visitor's own confirmation.
+// numbers come from the shop's rules. It ends by placing the hold, but only after the
+// visitor confirms it in a dialog, as with the live assistant; declining holds nothing.
 import { App, ShopPage } from "./shop.js";
-import { SHOP } from "./shop-data.js";
+import { SHOP, ROUTES } from "./shop-data.js";
+
+/** The name the replay's visitor gives for the hold. */
+export const REPLAY_NAME = "Sam Ortiz";
 
 const money = (value) => `$${value.toFixed(2)}`;
 
@@ -37,6 +40,19 @@ export function replaySteps(page) {
           : `Only ${e.free} e-bike${e.free === 1 ? " is" : "s are"} free that day. Cruisers are a good second choice.`;
       },
     },
+    { who: "you", text: "Which ride is worth it on e-bikes?" },
+    {
+      delegate: "ride_planner",
+      args: { riders: 2, bikes: "ebike" },
+      text: () => {
+        const ride = ROUTES.find((r) => /e-bike/i.test(r.note)) || ROUTES[0];
+        return `${ride.name}: ${ride.miles} miles, ${ride.climb}. ${ride.note}`;
+      },
+    },
+    { who: "saltline", text: () => {
+      const ride = ROUTES.find((r) => /e-bike/i.test(r.note)) || ROUTES[0];
+      return `My ride planner suggests ${ride.name}, ${ride.miles} miles with ${ride.climb}; the e-bikes make it easy. Shall I fill in a hold for 2 e-bikes, full day?`;
+    } },
     { who: "you", text: "Yes please, full day." },
     {
       call: "website_fill_hold_form",
@@ -49,20 +65,50 @@ export function replaySteps(page) {
         ? `Done: the hold form on this page now shows 2 e-bikes, full day, ${date}. What first and last name should I put it under? Placing the hold asks you to confirm first.`
         : filled.reason),
     },
+    { who: "you", text: `${REPLAY_NAME}.` },
+    {
+      call: "website_place_hold",
+      args: { name: REPLAY_NAME, expectedVersion: "(from the fill)" },
+      confirm: () => {
+        const quote = page.quote(page.getState().holdForm);
+        return quote.ok
+          ? `Place this hold?\n\n${quote.count} x ${quote.bikeName}, ${quote.duration === "half" ? "half day" : "full day"}, ${quote.date}\n${money(quote.total)} paid at pickup, under ${REPLAY_NAME}.\n\n(A demo shop: no real hold is made.)`
+          : quote.reason;
+      },
+      run: () => page.placeHold({ name: REPLAY_NAME, expectedVersion: page.getState().version }),
+    },
+    {
+      who: "saltline",
+      text: (held) => (held.ok
+        ? `Held: ${held.count} x ${held.bikeName} on ${held.date}, ${money(held.total)} at pickup. Your code is ${held.code}. ${held.policy}`
+        : held.reason),
+    },
   ];
 }
 
 /** Play the replay into a list element, one step at a time. */
-export async function playReplay(list, { page = App.page, delay = 900 } = {}) {
+export async function playReplay(list, { page = App.page, delay = 900, confirm = (message) => window.confirm(message) } = {}) {
   list.replaceChildren();
   let last = null;
+  let stopAfterNext = false;
   for (const step of replaySteps(page)) {
     await new Promise((resolve) => setTimeout(resolve, delay));
     const item = document.createElement("li");
+    if (step.call && step.confirm && !confirm(step.confirm())) {
+      item.className = "replay-call";
+      item.textContent = `you declined in the confirmation dialog: ${step.call} was not called, nothing was held.`;
+      list.append(item);
+      break;
+    }
     if (step.call) {
       last = step.run();
       item.className = "replay-call";
       item.textContent = `calls ${step.call}(${JSON.stringify(step.args)}): ${last.ok ? "ok" : `refused, ${last.reason}`}`;
+      // A refused call gets the assistant's one-line answer, then the replay ends.
+      if (!last.ok) stopAfterNext = true;
+    } else if (step.delegate) {
+      item.className = "replay-call";
+      item.textContent = `asks ${step.delegate}(${JSON.stringify(step.args)}): ${step.text(last)}`;
     } else {
       item.className = step.who === "you" ? "replay-you" : "replay-agent";
       const text = typeof step.text === "function" ? step.text(last) : step.text;
@@ -74,5 +120,6 @@ export async function playReplay(list, { page = App.page, delay = 900 } = {}) {
     if (panel && panel.scrollHeight > panel.clientHeight && getComputedStyle(panel).position === "sticky") {
       panel.scrollTop = Math.max(panel.scrollTop, item.offsetTop + item.offsetHeight - panel.clientHeight + 16);
     }
+    if (stopAfterNext && !step.call) break;
   }
 }

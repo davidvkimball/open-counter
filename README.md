@@ -41,6 +41,20 @@ The network URL is `https://<host>/saltline_counter`.
 | `place_hold` | irreversible (the visitor confirms in a dialog) | `ShopPage.placeHold()` |
 | `look_up_hold` | read | `ShopPage.lookUpHold()` |
 
+## Spec conformance (the MVP spec's seven checks)
+
+| Check (spec section 6) | Where | Proof |
+|---|---|---|
+| 1. Two-agent network and manifest on ordinary static hosting | `agent/saltline_counter.hocon` (front agent `saltline_counter`, specialist `ride_planner`), `public/agent-manifest.json`, `links.json`, `_headers` (CORS) | `pnpm test` runs the official build check on both sites |
+| 2. Runs in the browser with the site's default router and with the visitor's own key | official runtime in `public/runtime/`, settings panel on the page | live check with a real key (see the video) |
+| 3. Calls an internal agent and a grounded capability | `ride_planner` delegation; five site actions in `public/site-actions.js` that call the same `ShopPage` methods as the page's forms | `tests/agentified.test.mjs` |
+| 4. Loads a named network from a second origin after approval | `peers/visitor-desk/` calls `/saltline_counter` after a consent card | `pnpm check:link` (official partner check), linking tests |
+| 5. The peer never gets the key or changes the router | Saltline's network runs on the desk visitor's model | linking tests L2, L4, L12 |
+| 6. Private context does not reach the peer | network rules plus the bridge's read-only actions | linking test L13 |
+| 7. Fails closed: invalid network, cycle, over budget, denied origin | runtime checks plus the build, which refuses an invalid network | linking tests L9, L5, L6, L7, L14, L10 |
+
+No AI key? The page's **watch the agent work** button plays a scripted conversation that calls the real page actions: it checks availability, asks `ride_planner` for a route, fills the hold form, and places the hold only after you confirm in a dialog. Only the wording is scripted.
+
 ## Run it
 
 Needs Node 22 or newer and pnpm.
@@ -48,7 +62,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 36 tests with a scripted model
+pnpm test         # astro build, both network checks, 40 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
@@ -70,10 +84,11 @@ pnpm serve:desk     # http://localhost:8081/
 pnpm check:link     # official partner check: can the desk call Saltline?
 ```
 
-Before hosting, point the desk at Saltline's real address and rebuild:
+Before hosting, point the desk at Saltline's real address, and Saltline's footer link at the desk's, then rebuild:
 
 ```shell
-node scripts/set-partner-origin.mjs https://<saltline host>
+node scripts/set-partner-origin.mjs https://<saltline host> https://<desk host>
+pnpm build
 ```
 
 ## Make your own

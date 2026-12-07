@@ -173,6 +173,15 @@ function init() {
       ? `${result.code}: ${result.count} x ${result.bikeName} on ${result.date}, ${result.duration === "half" ? "half day" : "full day"}, ${money(result.total)} at pickup. Status: ${result.status}. ${result.policy}`
       : result.reason;
   });
+  // "Watch the agent work": open the replay and start it (also for a #replay link).
+  const startReplay = () => {
+    const details = $("#replay");
+    details.open = true;
+    const play = $("#replay-play");
+    if (!play.disabled) play.click();
+  };
+  $("#watch")?.addEventListener("click", () => setTimeout(startReplay, 0));
+  if (location.hash === "#replay") setTimeout(startReplay, 300);
   $("#replay-play").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     // The replay fills the hold form; keep the visitor from submitting it mid-replay.

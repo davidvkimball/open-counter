@@ -22,13 +22,14 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
     <header class="hero">
       <p class="eyebrow">Port Gable ferry landing</p>
       <h1>saltline <span>cycles &amp; coffee</span></h1>
-      <p class="lede">Bikes by the day, coffee by the cup, and a counter that now answers your agent too.</p>
+      <p class="lede">Bikes by the day, coffee by the cup, and an AI assistant that works this page's own forms, which other sites' agents can call too.</p>
       <nav class="tiles" aria-label="Sections">
         <a class="tile t-blue" href="#bikes"><strong>bikes</strong><span>{FLEET.length} kinds to rent</span></a>
         <a class="tile t-orange" href="#hold"><strong>hold</strong><span>free, pay at pickup</span></a>
         <a class="tile t-green" href="#coffee"><strong>coffee</strong><span>{MENU.length} things we make</span></a>
         <a class="tile t-purple" href="#assistant"><strong>ask</strong><span>our AI counter</span></a>
       </nav>
+      <p class="watch"><a id="watch" class="watch-link" href="#replay">watch the agent work, no AI key needed</a></p>
       <p class="demo-note">A fictional shop, built as a demo of an open agentic website. No real holds are made.</p>
       <aside id="today" class="today" aria-labelledby="today-h" hidden>
         <h2 id="today-h" class="today-h">at the counter</h2>
@@ -127,7 +128,7 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
         <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
         <details id="replay" class="replay">
           <summary>No AI key? Watch a replay</summary>
-          <p>A scripted conversation that calls the same actions the assistant uses, for real: watch the hold form on this page fill in. Only the wording is scripted. A live assistant needs your own AI key (settings below).</p>
+          <p>A scripted conversation that calls the same actions the assistant uses, for real: watch the hold form on this page fill in, then confirm the hold in the dialog (a demo: no real hold is made). Only the wording is scripted. A live assistant needs your own AI key (settings below).</p>
           <button id="replay-play" type="button">play the replay</button>
           <ol id="replay-log" class="replay-log" aria-live="polite"></ol>
         </details>
@@ -145,6 +146,7 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
 
     <footer>
       <p>Agents: this site publishes <a href="/agent-manifest.json">agent-manifest.json</a> and the <a href="/saltline_counter.network.json">saltline_counter</a> network, following the Worldwide Agentic Web MVP spec. Network URL: <code>/saltline_counter</code>.</p>
+      <p>Other sites can call this shop: try the <a id="desk-link" href="http://localhost:8081/">Port Gable Visitor Desk</a>, whose assistant asks Saltline about bikes after you allow it.</p>
       <p>Built with Astro and Open Counter. Browser runtime from nsdeploy and agentify-website (Apache 2.0).</p>
     </footer>
   </body>

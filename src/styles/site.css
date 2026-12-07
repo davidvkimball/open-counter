@@ -105,3 +105,9 @@ footer a { color: #fff; }
   .hero > :not(.today) { grid-column: 1; }
   .hero > .today { grid-column: 2; grid-row: 1 / -1; align-self: start; margin-top: 0; }
 }
+
+/* The hero's way into the no-key replay. */
+.watch { margin: 0 0 12px; }
+.watch-link { display: inline-block; background: #fff; color: var(--ink); padding: 10px 18px; font-weight: 600; text-decoration: none; }
+.watch-link::after { content: " \2192"; }
+.watch-link:hover, .watch-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }

@@ -1,5 +1,5 @@
 // Points the visitor desk at Saltline's hosted address, then rebuilds the desk network.
-// Usage: node scripts/set-partner-origin.mjs https://saltline.example.com
+// Usage: node scripts/set-partner-origin.mjs https://saltline.example.com [https://desk.example.com]
 // Rewrites the partner origin in the desk's .hocon (tool and consent label), its
 // manifest (allowed_peers) and desk.js (the page link the assistant gives visitors).
 import { readFile, writeFile } from "node:fs/promises";
@@ -25,6 +25,18 @@ const current = manifest.allowed_peers[0];
 for (const file of files) {
   const text = await readFile(file, "utf8");
   await writeFile(file, text.split(current).join(next));
+}
+// Optional second argument: the desk's own origin, for the link on Saltline's page.
+const deskOrigin = process.argv[3];
+if (deskOrigin) {
+  if (!/^https?:\/\/[^/]+$/.test(deskOrigin)) {
+    console.error("The desk origin must be an origin only, like https://desk.example.com");
+    process.exit(1);
+  }
+  const pagePath = path.join(root, "src/pages/index.astro");
+  const pageText = await readFile(pagePath, "utf8");
+  await writeFile(pagePath, pageText.replace(/(<a id="desk-link" href=")[^"]*(")/, `$1${deskOrigin}/$2`));
+  console.log(`Saltline's page now links to the desk at ${deskOrigin}/ (run pnpm build).`);
 }
 await buildAgent({ site: desk });
 console.log(`Desk now calls ${next}/saltline_counter (was ${current}).`);
