@@ -1,7 +1,7 @@
 // "No AI key? Watch a replay." A scripted conversation that calls the same page actions the
 // assistant's tools call (App.page.checkAvailability and App.page.fillHoldForm), for real,
-// so the page's forms change as it plays. Only the assistant's wording is scripted; the
-// numbers come from the shop's rules. It ends by placing the hold, but only after the
+// so the page's forms change as it plays. The assistant's wording and the ride planner's
+// reply are scripted (no model runs); the numbers come from the shop's rules. It ends by placing the hold, but only after the
 // visitor confirms it in a dialog, as with the live assistant; declining holds nothing.
 import { App, ShopPage } from "./shop.js";
 import { SHOP, ROUTES } from "./shop-data.js";
@@ -42,7 +42,7 @@ export function replaySteps(page) {
     { who: "you", text: "Which ride is worth it on e-bikes?" },
     {
       delegate: "ride_planner",
-      args: { riders: 2, bikes: "ebike" },
+      args: { request: "Route for 2 adults on e-bikes for a full day from the ferry landing." },
       text: () => {
         const ride = ROUTES.find((r) => /e-bike/i.test(r.note)) || ROUTES[0];
         return `${ride.name}: ${ride.miles} miles, ${ride.climb}. ${ride.note}`;
@@ -67,7 +67,7 @@ export function replaySteps(page) {
     { who: "you", text: `${REPLAY_NAME}.` },
     {
       call: "website_place_hold",
-      args: { name: REPLAY_NAME, expectedVersion: "(from the fill)" },
+      args: { name: REPLAY_NAME },
       confirm: () => {
         const quote = page.quote(page.getState().holdForm);
         // Nothing to confirm when the hold would be refused: the call then shows why.
@@ -110,7 +110,7 @@ export async function playReplay(list, { page = App.page, delay = 900, confirm =
       if (!last.ok) stopAfterNext = true;
     } else if (step.delegate) {
       item.className = "replay-call";
-      item.textContent = `asks ${step.delegate}(${JSON.stringify(step.args)}): ${step.text(last)}`;
+      item.textContent = `asks ${step.delegate}(${JSON.stringify(step.args)}), scripted reply from the shop's route data: ${step.text(last)}`;
     } else {
       item.className = step.who === "you" ? "replay-you" : "replay-agent";
       const text = typeof step.text === "function" ? step.text(last) : step.text;

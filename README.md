@@ -4,11 +4,44 @@ Open Counter turns a small-business Astro site into an open agentic website, as 
 
 The demo is **Saltline Cycles & Coffee**, a fictional bike rental and coffee counter at a ferry dock. Visitors can use the page as usual, or ask its assistant: "Do you have 3 e-bikes free this Saturday?", "Which ride suits two adults and a 7 year old?", "Hold 2 cruisers for Sunday under Sam Ortiz." The assistant runs in the visitor's browser on the visitor's own AI key, reads the shop's live page state through the same functions the page uses, and asks before it places a hold. Other agent sites can call the shop's network and read its public hours, menu, prices and availability.
 
+## For judges: three minutes, no AI key
+
+Live site: (link added at submission) · Video: (link added at submission)
+
+1. On Saltline's page, click **watch the agent work**. A scripted conversation calls the page's real actions: it checks availability, fills the hold form (which flashes), and places the hold after you confirm in the dialog.
+2. On the visitor desk, open **No AI key? Watch a replay** and click **Allow** on the card. The desk then really opens Saltline's action bridge on Saltline's origin and reads how many e-bikes are free.
+3. In `agent/saltline_counter.hocon`, misspell `ride_planner` in the front agent's `tools` and run `pnpm build`. The build stops:
+
+```text
+ERROR: Runtime validation: Agent 'saltline_counter' references missing tool 'ride_plannr'.
+ERROR: ride_planner: no agent lists it in "tools", so it can never be called. Add it to a caller or delete it.
+FAILED with 2 error(s).
+```
+
+How the two sites fit together (each arrow waits for the visitor's Allow):
+
+```text
+ visitor's browser (their AI key stays here, sent only to their chosen model provider)
+ +-----------------------------------+        +-----------------------------------+
+ | Saltline Cycles & Coffee          |  asks  | Port Gable Visitor Desk           |
+ | saltline_counter + ride_planner   | -----> | port_gable_desk                   |
+ |                                   | <----- |                                   |
+ | bridge: get_shop_state,           |  asks  | bridge: get_desk_info             |
+ |   check_availability (read only)  |        |   (read only)                     |
+ +-----------------------------------+        +-----------------------------------+
+   The partner's network runs in the caller's page, on the visitor's model; it reads
+   the partner's site only through that site's bridge, in a frame on its own origin.
+```
+
+The sites are fictional, and holds are kept in each visitor's own browser (there is no server), so other visitors do not see them.
+
 ![Saltline's page with the live "at the counter" panel and the four section tiles](docs/shot-home.png)
 
 ![The no-key replay: the assistant checks availability, then fills the hold form on the page, which flashes so you can see what the agent changed](docs/shot-replay.png)
 
 ![The Port Gable Visitor Desk, a second site whose assistant asks Saltline's network after the visitor agrees](docs/shot-desk.png)
+
+![After Allow: the desk reads Saltline's real availability through Saltline's bridge, on Saltline's own origin](docs/shot-desk-answer.png)
 
 ## Why Astro
 
@@ -24,7 +57,7 @@ Most small businesses that have a modern site have a static one. Open Counter ke
 |---|---|
 | `/agent-manifest.json` | The site's networks, default router (hosted Otari), peer policy, linking and actions |
 | `/saltline_counter.network.json` | Two-agent network: `saltline_counter` (front) and `ride_planner` (specialist) |
-| `/links.json` | Peer network links (none yet) |
+| `/links.json` | Network-level links (empty: the partner call to the visitor desk is declared as a tool in the network) |
 | `/agent-mcp.json`, `/.well-known/nsdeploy*.json` | Discovery files |
 | `/bridge/action-bridge.html` | Lets other agent sites read the shop's public data |
 | `/runtime/` | The browser runtime |
@@ -53,7 +86,7 @@ The network URL is `https://<host>/saltline_counter`.
 | 6. Private context does not reach the peer | network rules plus the bridge's read-only actions | linking test L13 |
 | 7. Fails closed: invalid network, cycle, over budget, denied origin | runtime checks plus the build, which refuses an invalid network | linking tests L9, L5, L6, L7, L14, L10 |
 
-No AI key? The page's **watch the agent work** button plays a scripted conversation that calls the real page actions: it checks availability, asks `ride_planner` for a route, fills the hold form, and places the hold only after you confirm in a dialog. Only the wording is scripted.
+No AI key? The page's **watch the agent work** button plays a scripted conversation that calls the real page actions: it checks availability, asks `ride_planner` for a route, fills the hold form, and places the hold only after you confirm in a dialog. The page actions are real; the assistant's wording and the ride planner's reply are scripted, and no model runs.
 
 ## Run it
 
