@@ -699,8 +699,8 @@ class LinkingTest {
 
   /**
    * L5: a partner that would call back the calling site, closing a cycle, is not offered
-   * that tool, so the visitor sees one card. Saltline's network does not call the desk, so
-   * the test adds that call to the served copy.
+   * that tool, so the visitor sees one card. Saltline and the desk call each other, so
+   * the served copies already close the cycle; if a partner did not, the test adds the call.
    *
    * :param direction: The direction's name.
    * :param t: The test context.

@@ -2,6 +2,8 @@
 // Usage: node scripts/set-partner-origin.mjs https://saltline.example.com [https://desk.example.com]
 // Rewrites the partner origin in the desk's .hocon (tool and consent label), its
 // manifest (allowed_peers) and desk.js (the page link the assistant gives visitors).
+// With the desk origin too, it also rewrites Saltline's .hocon, manifest, shop-data.js
+// (the desk link its assistant gives) and footer link, and rebuilds both networks.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
