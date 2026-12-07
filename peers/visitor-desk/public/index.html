@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="assistant.css" />
     <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest" />
     <script type="module" src="js/page.js"></script>
+    <script type="module" src="js/replay.js"></script>
     <script type="module" src="site.js"></script>
   </head>
   <body>
@@ -42,6 +43,12 @@
         <h2 id="assistant-heading">ask the desk</h2>
         <p>Ask about ferries, parking and events. For bikes, the assistant asks Saltline Cycles &amp; Coffee's own assistant, after you agree on a card that shows what it will send.</p>
         <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Nothing is sent to another site until you agree.</p>
+        <details id="replay" class="replay">
+          <summary>No AI key? Watch a replay</summary>
+          <p>A scripted conversation with a real consent card. If you allow it, this page really calls Saltline's site, on Saltline's own origin, through its action bridge, and reads bike availability. Only the wording is scripted.</p>
+          <button id="desk-replay-play" type="button">play the replay</button>
+          <ol id="desk-replay-log" class="replay-log" aria-live="polite"></ol>
+        </details>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>

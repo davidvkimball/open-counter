@@ -34,3 +34,22 @@ footer a { color: #fff; }
   #assistant .assistant-panels { grid-template-columns: minmax(0, 1fr); }
   #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(620px, calc(100vh - 200px)); }
 }
+
+/* "No AI key? Watch a replay", with a real consent card. */
+.replay { margin: 16px 0; border: 1px solid #c8d3c4; background: #fff; padding: 10px 14px; }
+.replay summary { cursor: pointer; font-weight: 600; }
+.replay button, .consent button { font: inherit; padding: 8px 18px; border: 2px solid var(--green); background: var(--green); color: #fff; cursor: pointer; }
+.replay button:hover, .replay button:focus-visible { background: #1f4a15; border-color: #1f4a15; }
+.replay button:disabled { opacity: 0.6; cursor: default; }
+.replay button.ghost { background: #fff; color: var(--green); }
+.replay-log { padding-left: 20px; display: grid; gap: 6px; }
+.replay-you { font-weight: 600; }
+.replay-call { font-family: ui-monospace, monospace; font-size: 13px; color: #4d5a4f; overflow-wrap: anywhere; }
+.consent { list-style: none; margin-left: -20px; border: 2px solid var(--green); border-left-width: 8px; padding: 10px 14px; background: #f4f9f1; }
+.consent p { margin: 0 0 6px; }
+.consent-title { font-weight: 600; font-size: 1.1rem; }
+.consent-sent { font-style: italic; }
+.consent-note { font-size: 0.85rem; color: #4d5a4f; }
+.consent-actions { display: flex; gap: 8px; margin-top: 8px !important; }
+.consent.allowed { border-color: #8fb98a; }
+.consent.denied { border-color: #b9b9b9; }
