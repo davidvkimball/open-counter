@@ -4,6 +4,12 @@ Open Counter turns a small-business Astro site into an open agentic website, as 
 
 The demo is **Saltline Cycles & Coffee**, a fictional bike rental and coffee counter at a ferry dock. Visitors can use the page as usual, or ask its assistant: "Do you have 3 e-bikes free this Saturday?", "Which ride suits two adults and a 7 year old?", "Hold 2 cruisers for Sunday under Sam Ortiz." The assistant runs in the visitor's browser on the visitor's own AI key, reads the shop's live page state through the same functions the page uses, and asks before it places a hold. Other agent sites can call the shop's network and read its public hours, menu, prices and availability.
 
+![Saltline's page with the live "at the counter" panel and the four section tiles](docs/shot-home.png)
+
+![The no-key replay: the assistant checks availability, then fills the hold form on the page, which flashes so you can see what the agent changed](docs/shot-replay.png)
+
+![The Port Gable Visitor Desk, a second site whose assistant asks Saltline's network after the visitor agrees](docs/shot-desk.png)
+
 ## Why Astro
 
 Most small businesses that have a modern site have a static one. Open Counter keeps it that way:
