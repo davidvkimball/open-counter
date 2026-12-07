@@ -5,7 +5,6 @@
       "network": "saltline_counter",
       "front_man": "saltline_counter",
       "aliases": [
-        "saltline_counter",
         "saltline_counter"
       ],
       "url": "saltline_counter"
