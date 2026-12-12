@@ -20,3 +20,10 @@ test("the consent card shows the request, cut to 140 characters", () => {
   assert.equal(consentText(long).length, 140);
   assert.ok(consentText(long).endsWith("…"));
 });
+
+test("the desk's today is Port Gable's date (Pacific), wherever the visitor is", async () => {
+  const { portGableDate } = await import("../peers/visitor-desk/public/js/desk.js");
+  // 06:30 UTC on Dec 12 is still the evening of Dec 11 in Port Gable.
+  assert.equal(portGableDate(new Date("2026-12-12T06:30:00Z")), "2026-12-11");
+  assert.equal(portGableDate(new Date("2026-12-12T20:00:00Z")), "2026-12-12");
+});

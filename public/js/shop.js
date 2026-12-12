@@ -66,7 +66,6 @@ export class ShopPage {
     }
   }
 
-  /** Format a Date as YYYY-MM-DD in local time. */
   /** Today's date and hour in the shop's time zone. */
   static shopClock(date) {
     const parts = Object.fromEntries(
@@ -77,6 +76,7 @@ export class ShopPage {
     return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
   }
 
+  /** Format a Date as YYYY-MM-DD in local time. */
   static localDate(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");

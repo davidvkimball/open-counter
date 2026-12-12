@@ -4,12 +4,19 @@
 // Saltline's network uses when it runs here) and reads bike availability from it.
 // Declining sends nothing.
 import { ActionBridgeClient } from "../runtime/action-transport.js";
-import { DESK } from "./desk.js";
+import { DESK, portGableDate } from "./desk.js";
 
 const money = (value) => `$${Number(value).toFixed(2)}`;
 
-/** The next Saturday at least two days out, as YYYY-MM-DD in local time. */
-export function nextSaturday(from = new Date()) {
+/**
+ * The next Saturday at least two days out, as YYYY-MM-DD. With no date, counts from today in
+ * Port Gable (Pacific time), the same "today" Saltline uses; a given date is read as a calendar day.
+ */
+export function nextSaturday(from) {
+  if (!from) {
+    const [y, m, day] = portGableDate(new Date()).split("-").map(Number);
+    from = new Date(y, m - 1, day);
+  }
   const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 2);
   while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
   const pad = (n) => String(n).padStart(2, "0");

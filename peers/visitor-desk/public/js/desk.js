@@ -33,12 +33,19 @@ export const EVENTS = [
 
 /** The desk's facts, as the assistant reads them. */
 export function deskState() {
-  return { desk: DESK, events: EVENTS, today: localDate(new Date()) };
+  return { desk: DESK, events: EVENTS, today: portGableDate(new Date()) };
 }
 
-function localDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+/**
+ * Today's date in Port Gable (Pacific time), wherever the visitor is, so the desk and
+ * Saltline (which also uses Pacific time) agree on what "this Saturday" means.
+ */
+export function portGableDate(date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}`;
 }
+
