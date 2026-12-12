@@ -362,7 +362,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (canConnect && provider.name === OpenRouterConnect.NAME) continue;
     if (canConnectOtari && provider.name === OtariConnect.NAME) continue;
     providerLinksHtml += `
-        <a href="${escapeHtml(provider.keyUrl)}" target="_blank" rel="noopener noreferrer" data-ns-provider="${escapeHtml(provider.name)}" data-router="${escapeHtml(provider.router)}" data-model="${escapeHtml(provider.model)}">${escapeHtml(provider.name)} <span aria-hidden="true">↗</span><small>${escapeHtml(provider.accessNote)}</small></a>`;
+        <a href="${escapeHtml(provider.keyUrl)}" target="_blank" data-ns-provider="${escapeHtml(provider.name)}" data-router="${escapeHtml(provider.router)}" data-model="${escapeHtml(provider.model)}">${escapeHtml(provider.name)} <span aria-hidden="true">↗</span><small>${escapeHtml(provider.accessNote)}</small></a>`;
   }
   const settingsBodyHtml = `
     <div class="ns-settings-body">
@@ -371,18 +371,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <div class="ns-key-help"${needsByok ? "" : " hidden"}>
         <strong>Don't have an API key?</strong>
         <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
-        <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
+        <a href="${API_KEY_HELP_URL}" target="_blank">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
         <p>Choose a provider below and create a key. Its recommended settings will be filled in for you.</p>
         <div class="ns-key-providers">${providerLinksHtml}</div>
         <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
       </div>
       <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
       <div class="ns-openrouter-key" hidden>
-        <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
+        <a href="https://openrouter.ai/settings/keys" target="_blank">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
       </div>
       <div class="ns-otari-key" hidden>
-        <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
+        <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank">Manage this key on Otari <span aria-hidden="true">↗</span></a>
         <div class="ns-hint">See what it spends, or revoke it.</div>
       </div>
       <div class="ns-start-actions">
@@ -422,10 +422,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       ${theme.logo ? `<img class="ns-logo" src="${escapeHtml(theme.logo)}" alt="logo">` : ""}
       <div class="ns-title">${escapeHtml(manifest?.brand || net?.name || "neuro-san-web")}</div>
       ${engine.mockLLM
-        ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock — it ignores the model name. Add a real key + router in ⚙ settings.">⚠ MOCK LLM — no real model</div>`
+        ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock, it ignores the model name. Add a real key + router in ⚙ settings.">⚠ MOCK LLM, no real model</div>`
         : needsByok
           ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">API key required</div>`
-        : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured — awaiting verification</div>`}
+        : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured, awaiting verification</div>`}
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
       <button class="ns-devtoggle" id="ns-devtoggle" title="Show the technical execution trace">⚙ Developer</button>
     </div>`;
@@ -545,17 +545,17 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         if (badge) {
           if (ev.status === "error") {
             badge.className = "ns-llmbadge error";
-            badge.textContent = "LLM ERROR — not verified";
+            badge.textContent = "LLM ERROR, not verified";
             badge.title = ev.error || "The configured LLM request failed.";
           } else if (ev.mock) {
             if (!engine.mockLLM) {
               routingViolation = true;
               badge.className = "ns-llmbadge error";
-              badge.textContent = "LLM ROUTING ERROR — peer used mock";
+              badge.textContent = "LLM ROUTING ERROR, peer used mock";
               badge.title = `A model call from ${ev.origin || "a linked network"} reached the mock router.`;
             } else {
               badge.className = "ns-llmbadge mock";
-              badge.textContent = "⚠ MOCK LLM — no real model";
+              badge.textContent = "⚠ MOCK LLM, no real model";
               badge.title = "The endpoint returned the nsDeploy mock model.";
             }
           } else if (routingViolation) {
@@ -568,7 +568,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
             badge.className = "ns-llmbadge real";
             const requestedModel = ev.model || engine.modelOverride || "unknown";
             badge.textContent = requestedModel === "unknown"
-              ? "LLM active — provider omitted model"
+              ? "LLM active, provider omitted model"
               : `LLM active (requested: ${requestedModel})`;
             badge.title = "The configured non-mock router returned a successful response, but the provider did not identify the actual model.";
           }
@@ -911,7 +911,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     } else if (ev.phase === "end" && ev.kind === "run") {
       for (const k of nodeStatus.keys()) if (nodeStatus.get(k) === "active") nodeStatus.set(k, "done");
       statusEl.classList.remove("busy");
-      statusText.textContent = "Done — see your answer on the left.";
+      statusText.textContent = "Done, see your answer on the left.";
       renderANodes();
     }
   });
@@ -1241,7 +1241,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       hintEl.textContent = `⚠ This router is the MOCK (ignores your key). It will be switched to the real proxy ${byokRouter || ""} when you save.`;
     } else if (isMockRouter(routerEl.value.trim())) {
       hintEl.className = "ns-hint";
-      hintEl.textContent = `Mock router (no key needed). To use a real LLM, enter a key — it will route via ${byokRouter || "the proxy"}.`;
+      hintEl.textContent = `Mock router (no key needed). To use a real LLM, enter a key, it will route via ${byokRouter || "the proxy"}.`;
     } else {
       hintEl.className = "ns-hint";
       const viaThisSite = !staticMode && !!byokRouter
@@ -1591,7 +1591,7 @@ function renderField(fid, key, f, req) {
   if (enumVals.length && ui.widget === "radio") {
     ctl = `<div class="ns-w-radio">` + enumVals.map((v, i) => `<label><input type="radio" name="${fid}" value="${v}"><span>${enumLabels[i]}</span></label>`).join("") + `</div>`;
   } else if (enumVals.length) {
-    ctl = `<select data-field="${fid}"><option value="">—</option>` + enumVals.map((v, i) => `<option value="${v}">${enumLabels[i]}</option>`).join("") + `</select>`;
+    ctl = `<select data-field="${fid}"><option value="">Choose</option>` + enumVals.map((v, i) => `<option value="${v}">${enumLabels[i]}</option>`).join("") + `</select>`;
   } else if (f.type === "boolean") {
     ctl = `<label class="ns-w-toggle"><input type="checkbox" data-field="${fid}"> Yes</label>`;
   } else if (f.type === "array" && itemVals.length) {
@@ -1726,7 +1726,7 @@ function renderWidget(container, spec, onSubmit, turnId) {
     card.querySelector("form").addEventListener("submit", (e) => {
       e.preventDefault();
       const vals = collectForm(card, entries);
-      const summary = (spec.title ? `${spec.title} — ` : "") +
+      const summary = (spec.title ? `${spec.title}: ` : "") +
         Object.entries(vals).filter(([, v]) => v !== "" && v != null && !(Array.isArray(v) && v.length === 0))
           .map(([k, v]) => `${props[k]?.title || k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("; ");
       submit(summary || "(submitted)", { values: vals });
@@ -1795,7 +1795,7 @@ function rowLabel(ev) {
     case "agent": detail = `${escapeHtml(ev.agent)} <span class="ns-meta">@ ${escapeHtml(ev.origin || "")}</span>`; break;
     case "model_call": {
       const via = ev.routerHost ? ` via ${escapeHtml(ev.routerHost)}` : "";
-      const flag = ev.mock ? ' <span style="color:#b45309;font-weight:700">[MOCK — not a real LLM]</span>' : "";
+      const flag = ev.mock ? ' <span style="color:#b45309;font-weight:700">[MOCK, not a real LLM]</span>' : "";
       detail = `${escapeHtml(ev.model || "")}${flag} <span class="ns-meta">${via} · key: ${escapeHtml(ev.keySource || "")}</span>`;
       break;
     }

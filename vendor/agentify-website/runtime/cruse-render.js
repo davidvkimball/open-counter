@@ -43,7 +43,7 @@ function inline(el, text) {
     if (match[2]) {
       const href = safeLink(match[3]);
       const a = node(href ? "a" : "span", match[2]);
-      if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      if (href) { a.href = href; a.target = "_blank"; }
       el.append(a);
     } else if (token.startsWith("`")) el.append(node("code", token.slice(1, -1)));
     else if (token.startsWith("**")) el.append(node("strong", token.slice(2, -2)));
@@ -121,7 +121,7 @@ export function renderSafeHtml(container, html) {
       const el = node(tag);
       if (tag === "a") {
         const href = safeLink(child.getAttribute("href"));
-        if (href) { el.href = href; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+        if (href) { el.href = href; el.target = "_blank"; }
       }
       if (["td", "th"].includes(tag)) for (const attr of ["colspan", "rowspan"]) {
         const val = Number(child.getAttribute(attr));
