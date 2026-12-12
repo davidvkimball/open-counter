@@ -3,6 +3,7 @@
 // other way around.
 import { App, ShopPage } from "./shop.js";
 import { playReplay } from "./replay.js";
+import { AssistantMount } from "../site.js";
 
 const page = App.page;
 const $ = (selector) => document.querySelector(selector);
@@ -183,6 +184,14 @@ function init() {
     const play = $("#replay-play");
     if (!play.disabled) play.click();
   };
+  // The replay asks with the same dialog the live assistant uses, not the browser's confirm box.
+  const replayConfirm = (message, step) => {
+    const action = String(step?.call ?? "").replace(/^website_/, "");
+    if (!Object.hasOwn(AssistantMount.DIALOGS, action)) return window.confirm(message);
+    const content = AssistantMount.dialogContent({ action, origin: location.origin, effect: "irreversible", arguments: step.args });
+    if (content.refusal) return true; // the call itself then shows why it was refused
+    return new Promise((resolve) => AssistantMount.openDialog(content, resolve));
+  };
   $("#watch")?.addEventListener("click", () => setTimeout(startReplay, 0));
   if (location.hash === "#replay") setTimeout(startReplay, 300);
   $("#replay-play").addEventListener("click", async (event) => {
@@ -192,7 +201,7 @@ function init() {
     button.disabled = true;
     if (submit) submit.disabled = true;
     try {
-      await playReplay($("#replay-log"));
+      await playReplay($("#replay-log"), { confirm: replayConfirm });
     } finally {
       button.disabled = false;
       if (submit) submit.disabled = false;

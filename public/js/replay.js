@@ -87,7 +87,11 @@ export function replaySteps(page) {
   ];
 }
 
-/** Play the replay into a list element, one step at a time. */
+/**
+ * Play the replay into a list element, one step at a time.
+ * `confirm(message, step)` may return a boolean or a promise of one; the page passes the
+ * assistant's own confirmation dialog, tests and fallbacks can use window.confirm.
+ */
 export async function playReplay(list, { page = App.page, delay = 900, confirm = (message) => window.confirm(message) } = {}) {
   list.replaceChildren();
   let last = null;
@@ -96,7 +100,7 @@ export async function playReplay(list, { page = App.page, delay = 900, confirm =
     await new Promise((resolve) => setTimeout(resolve, delay));
     const item = document.createElement("li");
     const question = step.call && step.confirm ? step.confirm() : null;
-    if (question !== null && !confirm(question)) {
+    if (question !== null && !(await confirm(question, step))) {
       item.className = "replay-call";
       item.textContent = `you declined in the confirmation dialog: ${step.call} was not called, nothing was held.`;
       list.append(item);
