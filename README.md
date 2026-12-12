@@ -41,13 +41,13 @@ The sites are fictional, and holds are kept in each visitor's own browser (there
 
 ![The Port Gable Visitor Desk, a second site whose assistant asks Saltline's network after the visitor agrees](docs/shot-desk.png)
 
-![After Allow: the desk reads Saltline's real availability through Saltline's bridge, on Saltline's own origin](docs/shot-desk-answer.png)
+![After Allow: the desk reads Saltline's public availability (the demo's seeded data) through Saltline's bridge, on Saltline's own origin](docs/shot-desk-answer.png)
 
 ## Why Astro
 
 Most small businesses that have a modern site have a static one. Open Counter keeps it that way:
 
-- **One source of truth.** `public/js/shop-data.js` holds the hours, menu, bikes and prices. The Astro page renders it, the page's forms use it, and the agent's actions read it. The assistant cannot disagree with the page.
+- **One source of truth.** `public/js/shop-data.js` holds the hours, menu, bikes and prices. The Astro page renders it, the page's forms use it, and the agent's actions read it. The assistant reads the same facts the page shows, and its grounding rules keep it to them.
 - **The build checks the agent.** The Astro integration in `integrations/agentic-web.mjs` runs before every `astro dev` and `astro build`. It copies the browser runtime, compiles `agent/saltline_counter.hocon` into the published network JSON with the official agentify-website build, validates it, writes the action bridge and discovery files, and writes `_headers` with the CORS and CSP headers the spec needs. A broken network fails the build instead of failing in a visitor's browser.
 - **Static hosting.** No server code. Any static host works; `_headers` covers Netlify and Cloudflare Pages.
 
@@ -95,7 +95,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 57 tests with a scripted model
+pnpm test         # astro build, both network checks, 58 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
@@ -125,6 +125,7 @@ Before hosting, point each site at the other's real address (the desk's network,
 ```shell
 node scripts/set-partner-origin.mjs https://<saltline host> https://<desk host>
 pnpm build
+pnpm check:deploy   # fails if either site still points at localhost or 127.0.0.1
 ```
 
 ## Make your own
