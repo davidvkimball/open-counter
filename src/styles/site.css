@@ -56,6 +56,8 @@ form.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px
 form .wide { grid-column: 1 / -1; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
 input, select { font: inherit; padding: 8px; border: 2px solid #c4c8cc; background: #fff; }
+/* Text fields and dropdowns share one height so the hold form's row lines up. */
+input:not([type=checkbox]):not([type=radio]), select { box-sizing: border-box; height: 2.75em; }
 input:focus, select:focus { border-color: var(--blue); outline: none; }
 button { font: inherit; padding: 9px 20px; border: 2px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
 button:hover, button:focus-visible { background: #003f59; border-color: #003f59; }
