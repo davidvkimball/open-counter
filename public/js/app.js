@@ -3,7 +3,6 @@
 // other way around.
 import { App, ShopPage } from "./shop.js";
 import { playReplay } from "./replay.js";
-import { AssistantMount } from "../site.js";
 
 const page = App.page;
 const $ = (selector) => document.querySelector(selector);
@@ -185,7 +184,10 @@ function init() {
     if (!play.disabled) play.click();
   };
   // The replay asks with the same dialog the live assistant uses, not the browser's confirm box.
-  const replayConfirm = (message, step) => {
+  // Loaded only when the replay asks: a static import would make the whole page wait for the
+  // assistant runtime to boot (site.js awaits AssistantMount.start()).
+  const replayConfirm = async (message, step) => {
+    const { AssistantMount } = await import("../site.js");
     const action = String(step?.call ?? "").replace(/^website_/, "");
     if (!Object.hasOwn(AssistantMount.DIALOGS, action)) return window.confirm(message);
     const content = AssistantMount.dialogContent({ action, origin: location.origin, effect: "irreversible", arguments: step.args });
