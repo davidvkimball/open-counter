@@ -14,6 +14,9 @@ class MemoryStorage {
 
 // Dec 12, 2026 is a Saturday; Dec 19 is the next one.
 const TODAY = "2026-12-12";
+// The desk's origin as Saltline names it (set-partner-origin rewrites both together).
+const manifestUrl = new URL("../public/agent-manifest.json", import.meta.url);
+const DESK = JSON.parse(await readFile(manifestUrl, "utf8")).allowed_peers[0];
 
 test("hold_bikes is shared only with the desk, confirms in Saltline's window and never takes a name", () => {
   const def = HoldWindow.definition();
@@ -21,7 +24,7 @@ test("hold_bikes is shared only with the desk, confirms in Saltline's window and
   assert.equal(def.effect, "irreversible");
   assert.equal(def.availability, "bridge");
   assert.equal(def.confirmsInWindow, true);
-  assert.deepEqual(def.callerOrigins, ["http://localhost:8081"]);
+  assert.deepEqual(def.callerOrigins, [DESK]);
   assert.ok(!def.callerOrigins.includes("*"));
   assert.deepEqual(Object.keys(def.inputSchema.properties).sort(), ["bike", "count", "date", "duration"]);
   assert.deepEqual(def.inputSchema.properties.bike.enum, ShopPage.bikeIds());
@@ -39,7 +42,14 @@ test("the bridge registers hold_bikes next to the public reads", async () => {
   const names = [];
   await registerActions({ register: (d) => names.push([d.name, d.callerOrigins]) });
   assert.deepEqual(names.map(([n]) => n), ["get_shop_state", "check_availability", "hold_bikes"]);
-  assert.deepEqual(names[2][1], ["http://localhost:8081"]);
+  assert.deepEqual(names[2][1], [DESK]);
+});
+
+test("start() refuses with Saltline's reason before any form", async () => {
+  const refused = await HoldWindow.start({ bike: "ebike", count: 2, date: "2026-12-15", duration: "full" }, { callerOrigin: DESK });
+  // Today is real here, so any refusal works: a past or closed day, or one too far ahead.
+  assert.equal(refused.ok, false);
+  assert.equal(typeof refused.reason, "string");
 });
 
 test("a request the shop would refuse gets Saltline's reason and no window", () => {

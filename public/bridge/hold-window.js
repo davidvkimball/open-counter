@@ -138,7 +138,11 @@ export class HoldWindow {
    */
   static start(args, context) {
     const quote = HoldWindow.check(args, HoldWindow.freshPage());
-    if (!quote.ok) return quote;
+    if (!quote.ok) {
+      // Say why in the window too, so it never opens blank before it closes.
+      HoldWindow.showRefusal(quote.reason, HoldWindow.hostOf(context?.callerOrigin));
+      return quote;
+    }
     const state = { request: args, quote, caller: HoldWindow.hostOf(context?.callerOrigin), done: false };
     return new Promise((resolve) => HoldWindow.show(state, resolve));
   }
@@ -177,9 +181,9 @@ export class HoldWindow {
     input.autocomplete = "name";
     input.maxLength = 80;
     input.required = true;
+    // Always in the page and only its text changes, so screen readers announce each error.
     const error = HoldWindow.el("p", "", "error");
     error.id = "hold-name-error";
-    error.hidden = true;
     error.setAttribute("role", "alert");
     input.setAttribute("aria-describedby", error.id);
     const confirm = HoldWindow.el("button", HoldWindow.CONFIRM_LABEL);
@@ -205,16 +209,20 @@ export class HoldWindow {
     // A fresh page, so holds made in another tab since this window opened count too.
     const result = HoldWindow.place(state.request, name, HoldWindow.freshPage());
     if (!result.ok) {
-      state.error.textContent = result.reason;
-      state.error.hidden = false;
-      state.input.setAttribute("aria-invalid", result.field === "name" ? "true" : "false");
-      state.input.focus();
       if (result.field !== "name") {
-        // The bikes or the date no longer work: nothing more to type here.
+        // The bikes or the date no longer work, such as bikes held in another tab meanwhile.
         state.done = true;
+        box.replaceChildren(HoldWindow.refusal(result.reason, state.caller));
+        box.firstChild.focus();
         state.resolve({ ok: false, reason: result.reason });
         HoldWindow.closeSoon();
+        return;
       }
+      // Cleared first, so the same message given twice is announced again.
+      state.error.textContent = "";
+      setTimeout(() => { state.error.textContent = result.reason; }, 60);
+      state.input.setAttribute("aria-invalid", "true");
+      state.input.focus();
       return;
     }
     state.done = true;
@@ -243,6 +251,32 @@ export class HoldWindow {
     box.replaceChildren(note);
     note.focus();
     state.resolve({ ok: false, reason: "The visitor cancelled in Saltline's window. Nothing was held." });
+    HoldWindow.closeSoon();
+  }
+
+  /** "Nothing was held", with Saltline's reason. */
+  static refusal(reason, caller) {
+    const note = HoldWindow.el("section", "", "done");
+    note.tabIndex = -1;
+    note.append(
+      HoldWindow.el("h1", "Nothing was held"),
+      HoldWindow.el("p", `Saltline says: ${reason}`),
+      HoldWindow.el("p", `The chat on ${caller} has the reason too. This window closes in a moment.`),
+    );
+    return note;
+  }
+
+  /** A refusal before any form: the whole window says why. */
+  static showRefusal(reason, caller) {
+    if (typeof document === "undefined") return; // tests call start() without a page
+    document.title = `Hold bikes · ${HoldWindow.SITE_NAME}`;
+    HoldWindow.addStyles();
+    const header = HoldWindow.el("header", "");
+    header.append(HoldWindow.el("p", HoldWindow.SITE_NAME, "brand"), HoldWindow.el("p", SHOP.address, "where"));
+    const box = HoldWindow.el("main", "");
+    box.append(HoldWindow.refusal(reason, caller));
+    document.body.append(header, box);
+    box.firstChild.focus();
     HoldWindow.closeSoon();
   }
 
@@ -286,7 +320,7 @@ export class HoldWindow {
       input { width: 100%; font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); }
       input:focus-visible, button:focus-visible, .done:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
       input[aria-invalid="true"] { border-color: #b3261e; }
-      .error { color: #b3261e; margin: 6px 0 0; }
+      .error { color: #b3261e; margin: 6px 0 0; min-height: 1.5em; }
       .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
       button { font: inherit; font-weight: 600; padding: 10px 20px; border: 2px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
       button:hover { background: #00435e; border-color: #00435e; }
