@@ -318,16 +318,16 @@ export class HoldWindow {
       main { max-width: 560px; margin: 0 auto; padding: 24px; }
       h1 { font: 700 2.2rem/0.95 "Barlow Condensed", sans-serif; text-transform: uppercase; margin: 0 0 8px; }
       .intro p { margin: 0 0 20px; color: var(--muted); }
-      .summary { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0 0 24px; padding: 16px 20px 16px 32px; background: var(--ticket); color: var(--ticket-ink); border-radius: 6px; position: relative; }
+      .summary { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; align-items: baseline; margin: 0 0 24px; padding: 16px 20px 16px 32px; background: var(--ticket); color: var(--ticket-ink); border-radius: 6px; position: relative; }
       .summary::before { content: ""; position: absolute; left: 14px; top: 12px; bottom: 12px; border-left: 2px dashed rgb(43 34 8 / 0.35); }
-      .summary dt { font: 700 0.9rem "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
+      .summary dt { font: 700 0.9rem "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
       .summary dd { margin: 0; font-weight: 600; }
       label { display: block; font-weight: 600; margin-bottom: 6px; }
       input { width: 100%; font: inherit; height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: #fbfdfc; color: var(--ink); }
       input:focus-visible, button:focus-visible, .done:focus-visible { outline: 3px solid var(--ticket-edge); outline-offset: 2px; }
       input[aria-invalid="true"] { border-color: #b3261e; }
       .error { color: #b3261e; margin: 6px 0 0; min-height: 1.5em; }
-      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 24px; }
       button { font: inherit; font-weight: 600; min-height: 48px; padding: 0 22px; border: 2px solid var(--ticket); border-radius: 6px; background: var(--ticket); color: var(--ticket-ink); cursor: pointer; transition: background-color 160ms; }
       button:hover { background: var(--ticket-edge); border-color: var(--ticket-edge); }
       button.ghost { background: transparent; color: var(--green); border-color: var(--green); }

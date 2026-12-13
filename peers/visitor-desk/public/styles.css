@@ -28,6 +28,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+p, li { text-wrap: pretty; }
 a { color: var(--green); }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #e8bd1c; outline-offset: 2px; }
 .i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
@@ -43,6 +44,7 @@ h1, h2 { font-family: var(--sign); font-weight: 700; text-transform: uppercase; 
 main { padding: 0 var(--gutter) 64px; max-width: 1500px; }
 section { margin-top: 64px; }
 section > h2 { font-size: var(--s3); }
+section > h2 + p { margin-top: 24px; }
 .sub { margin: 8px 0 24px; color: var(--muted); }
 
 /* The board: the signature. Times in big sign type, past sailings dimmed, the next one lit. */
@@ -52,10 +54,11 @@ section > h2 { font-size: var(--s3); }
 .board h2 { font-size: var(--s1); color: #9cc4b3; letter-spacing: 0.08em; margin-bottom: 12px; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; max-width: 900px; }
 .times { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }
-.times li { font-family: var(--sign); font-weight: 700; font-size: var(--s2); line-height: 1; padding: 10px 8px; background: #11382b; color: var(--white); border-radius: 3px; font-variant-numeric: tabular-nums; text-align: center; transition: background-color 200ms var(--out), color 200ms var(--out); }
+.times { perspective: 600px; }
+.times li { transform-origin: 50% 50%; font-family: var(--sign); font-weight: 700; font-size: var(--s2); line-height: 1; padding: 10px 8px; background: #11382b; color: var(--white); border-radius: 3px; font-variant-numeric: tabular-nums; text-align: center; transition: background-color 200ms var(--out), color 200ms var(--out); }
 .times li.gone { color: #5f8a7a; background: transparent; }
 .times li.next { background: var(--ticket); color: var(--ticket-ink); }
-.board-fares { margin: 32px 0 0; max-width: 60ch; color: #cfe6dc; }
+.board-fares { margin: 32px 0 0; max-width: 72ch; color: #cfe6dc; }
 
 .events { list-style: none; padding: 0; margin: 24px 0 0; max-width: 760px; }
 .events li { padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -70,7 +73,7 @@ footer .fine { font-size: 0.85rem; color: #9cc4b3; }
   main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); column-gap: 48px; }
   main > section { grid-column: 1; min-width: 0; }
   .board { margin-right: 0; border-radius: 0 0 var(--radius) 0; }
-  main > #assistant { grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 24px 0; margin-top: 0; }
+  main > #assistant { grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 40px 0 24px; margin-top: 0; }
   #assistant .assistant-panels { grid-template-columns: minmax(0, 1fr); }
   #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(620px, calc(100vh - 220px)); }
 }

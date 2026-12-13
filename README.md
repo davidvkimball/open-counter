@@ -186,4 +186,6 @@ Every `astro dev` and `astro build` then copies the browser runtime, compiles an
 
 The browser runtime, build script and test harness in `vendor/agentify-website/` come from [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (commit in `vendor/agentify-website/UPSTREAM.txt`), which builds on [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy). Both are Apache 2.0. Open Counter is Apache 2.0 as well; see `LICENSE` and `NOTICE`.
 
+The motion library (Motion, MIT), the paper grain technique, the icons and the fonts are listed with their licenses in `CREDITS.md`. `docs/social.png` is a 1200 x 630 card for link previews.
+
 Saltline Cycles & Coffee, Port Gable and everyone in the demo are fictional.

@@ -24,6 +24,9 @@
   --gutter: clamp(20px, 5vw, 64px);
   --radius: 6px;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Paper grain for the ticket stock: SVG fractal noise, after Jimmy Chion's
+     "Grainy Gradients" on CSS-Tricks (see CREDITS.md). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.13 0 0 0 0 0.03 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   font-family: var(--text);
   font-size: 100%;
   color: var(--green-ink);
@@ -33,6 +36,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
+p, li, dd { text-wrap: pretty; }
 a { color: var(--green); }
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ticket-edge); outline-offset: 2px; }
 .i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
@@ -63,6 +67,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .ticket { position: relative; background: var(--ticket); color: var(--ticket-ink); padding: var(--space-6) var(--space-6) var(--space-6) calc(var(--space-6) + 18px); border-radius: var(--radius); max-width: 420px; width: 100%; justify-self: end;
   -webkit-mask: radial-gradient(circle 10px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 10px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.ticket::after, .stub::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: 0.22; mix-blend-mode: multiply; pointer-events: none; border-radius: inherit; }
 .ticket::before { content: ""; position: absolute; left: 14px; top: 14px; bottom: 14px; border-left: 2px dashed rgb(43 34 8 / 0.35); }
 .ticket-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); border-bottom: 2px solid var(--ticket-ink); padding-bottom: var(--space-2); }
 .ticket h2 { font-size: var(--s1); letter-spacing: 0.08em; }
@@ -72,7 +77,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .today-for { margin: var(--space-4) 0 var(--space-1); font-size: 0.9rem; }
 .today-bikes { list-style: none; padding: 0; margin: 0; }
 .today-bikes li { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px dotted rgb(43 34 8 / 0.45); }
-.today-bikes b { font-family: var(--sign); font-weight: 700; font-size: var(--s2); line-height: 1; font-variant-numeric: tabular-nums; }
+.today-bikes b { display: inline-block; transform-origin: 50% 0; font-family: var(--sign); font-weight: 700; font-size: var(--s2); line-height: 1; font-variant-numeric: tabular-nums; }
 .today-bikes li.none { opacity: 0.55; }
 .ticket-no { margin: var(--space-4) 0 0; font-family: var(--sign); font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.85rem; text-align: right; color: #8a6d0f; }
 
@@ -82,8 +87,8 @@ section > h2 { font-size: var(--s3); display: flex; align-items: center; gap: va
 .sub { margin: var(--space-2) 0 var(--space-6); color: var(--muted); }
 
 .rates { width: 100%; max-width: 860px; border-collapse: collapse; margin-top: var(--space-6); font-variant-numeric: tabular-nums; }
-.rates th, .rates td { text-align: left; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.rates thead th { font-family: var(--sign); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.9rem; color: var(--muted); }
+.rates th, .rates td { text-align: left; padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.rates thead th { font-family: var(--sign); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.9rem; color: var(--muted); white-space: nowrap; }
 .rates tbody th { font-weight: 600; }
 .rates tbody th small { display: block; font-weight: 400; color: var(--muted); max-width: 40ch; }
 .rates td { font-family: var(--sign); font-weight: 700; font-size: var(--s1); white-space: nowrap; }
@@ -92,8 +97,10 @@ section > h2 { font-size: var(--s3); display: flex; align-items: center; gap: va
 .routes span { color: var(--muted); font-size: 0.9rem; }
 
 form.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
-form.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); align-items: end; max-width: 860px; margin-top: var(--space-8); padding: var(--space-6); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+form.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: end; max-width: 860px; margin-top: var(--space-8); padding: var(--space-6); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
 form .wide { grid-column: 1 / -1; }
+form.grid > button { justify-self: start; }
+form.row input[type="number"] { width: 96px; }
 label { display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.9rem; font-weight: 600; }
 input, select { font: 400 var(--s0) var(--text); color: var(--green-ink); padding: 0 var(--space-3); height: 48px; border: 1px solid #9fb5aa; border-radius: var(--radius); background: var(--white); }
 input:focus, select:focus { border-color: var(--green); }
@@ -105,11 +112,11 @@ input:focus, select:focus { border-color: var(--green); }
 
 /* The hold result prints as a ticket stub that slides out of the form. */
 .stub:empty { display: none; }
-.stub { max-width: 860px; margin: var(--space-4) 0 0; padding: var(--space-4) var(--space-6); background: var(--ticket); color: var(--ticket-ink); border-radius: 0 0 var(--radius) var(--radius); border-top: 2px dashed rgb(43 34 8 / 0.4); font-weight: 600; animation: stub-out 380ms var(--out); }
+.stub { max-width: 860px; margin: var(--space-4) 0 0; padding: var(--space-4) var(--space-6); background: var(--ticket); color: var(--ticket-ink); border-radius: 0 0 var(--radius) var(--radius); border-top: 2px dashed rgb(43 34 8 / 0.4); font-weight: 600; position: relative; }
 .stub-code { display: block; font-family: var(--sign); font-weight: 700; font-size: var(--s3); line-height: 1; letter-spacing: 0.04em; margin-bottom: var(--space-2); }
 .stub-what { display: block; }
 .stub small { display: block; margin-top: var(--space-2); font-weight: 400; }
-@keyframes stub-out { from { transform: translateY(-12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.stub-code { transform-origin: 50% 0; }
 
 .lookup { margin-top: var(--space-6); max-width: 860px; }
 .lookup summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--green); }
@@ -120,7 +127,7 @@ input:focus, select:focus { border-color: var(--green); }
 .menu .dots { border-bottom: 2px dotted #9fb5aa; transform: translateY(-7px); }
 .menu small { grid-column: 1 / -1; color: var(--muted); font-weight: 400; margin-top: -6px; }
 
-.hours { border-collapse: collapse; margin-top: var(--space-4); font-variant-numeric: tabular-nums; }
+.hours { border-collapse: collapse; margin-top: var(--space-6); font-variant-numeric: tabular-nums; }
 .hours th { text-align: left; font-family: var(--sign); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: var(--space-1) var(--space-6) var(--space-1) 0; }
 .contact { margin-top: var(--space-4); line-height: 2; }
 .contact .i { margin-right: var(--space-2); color: var(--green); }
@@ -142,11 +149,22 @@ footer .fine { font-size: 0.85rem; color: #9cc4b3; margin-top: var(--space-4); }
 }
 @keyframes stub-fade { from { opacity: 0; } to { opacity: 1; } }
 
+@media (min-width: 480px) {
+  form.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 720px) {
+  form.grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+}
 @media (max-width: 560px) {
   .bar nav a { padding: 10px 6px; }
   .hero { padding-top: var(--space-8); }
   .ticket { justify-self: stretch; }
   .rates thead th:nth-child(4), .rates td:nth-child(4) { display: none; }
+  /* Phone: the main actions run edge to edge at one width, so their edges line up. */
+  .actions .btn, form.row button, form.grid > button { flex: 1 1 100%; justify-content: center; justify-self: stretch; }
+  form.row label { flex: 1 1 0; }
+  form.row label:has(input[type="number"]) { flex: 0 0 96px; }
+  form.row input { width: 100%; }
 }
 @media (min-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); }
@@ -157,7 +175,7 @@ footer .fine { font-size: 0.85rem; color: #9cc4b3; margin-top: var(--space-4); }
 @media (min-width: 1240px) {
   main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); column-gap: var(--space-12); }
   main > section { grid-column: 1; min-width: 0; }
-  main > #assistant { grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: var(--space-6) 0; margin-top: 0; }
+  main > #assistant { grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: var(--space-6); max-height: calc(100vh - var(--space-12)); overflow-y: auto; padding: 0 0 var(--space-6); margin-top: var(--space-16); }
   #assistant .assistant-panels { grid-template-columns: minmax(0, 1fr); }
   #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(620px, calc(100vh - 220px)); }
 }
