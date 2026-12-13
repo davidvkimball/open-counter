@@ -2,14 +2,14 @@
 
 Open Counter turns a small-business Astro site into an open agentic website, as defined by the [Worldwide Agentic Web MVP spec](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 
-The demo is **Saltline Cycles & Coffee**, a fictional bike rental and coffee counter at a ferry dock. Visitors can use the page as usual, or ask its assistant: "Do you have 3 e-bikes free this Saturday?", "Which ride suits two adults and a 7 year old?", "Hold 2 cruisers for Sunday under Sam Ortiz." The assistant runs in the visitor's browser on the visitor's own AI key, reads the shop's live page state through the same functions the page uses, and asks before it places a hold. Other agent sites can call the shop's network and read its public hours, menu, prices and availability.
+The demo is **Saltline Cycles & Coffee**, a fictional bike rental and coffee counter at a ferry dock. Visitors can use the page as usual, or ask its assistant: "Do you have 3 e-bikes free this Saturday?", "Which ride suits two adults and a 7 year old?", "Hold 2 cruisers for Sunday under Sam Ortiz." The assistant runs in the visitor's browser on the visitor's own AI key, reads the shop's live page state through the same functions the page uses, and asks before it places a hold. Other agent sites can call the shop's network and read its public hours, menu, prices and availability, and the town's visitor desk can ask it to hold bikes: Saltline opens its own window, where the visitor checks the hold and types their name, and the desk gets back only the hold code.
 
 ## For judges: three minutes, no AI key
 
 Live site: (link added at submission) · Video: (link added at submission)
 
 1. On Saltline's page, click **watch the agent work**. A scripted conversation calls the page's real actions: it checks availability, fills the hold form (which flashes), and places the hold after you confirm in the dialog.
-2. On the visitor desk, open **No AI key? Watch a replay** and click **Allow** on the card. The desk then really opens Saltline's action bridge on Saltline's origin and reads how many e-bikes are free.
+2. On the visitor desk, open **No AI key? Watch a replay** and click **Allow** on the card. The desk then really opens Saltline's action bridge on Saltline's origin and reads how many e-bikes are free. Then click **Open Saltline Cycles & Coffee**: Saltline's own window opens with the bikes, date and price, you type a name and click **Hold these bikes**, and the desk shows the hold code. Back on Saltline's page, **find my hold** finds it with that code and your last name (same browser).
 3. In `agent/saltline_counter.hocon`, misspell `ride_planner` in the front agent's `tools` and run `pnpm build`. The build stops:
 
 ```text
@@ -27,13 +27,17 @@ How the two sites fit together (each arrow waits for the visitor's Allow):
  | saltline_counter + ride_planner   | -----> | port_gable_desk                   |
  |                                   | <----- |                                   |
  | bridge: get_shop_state,           |  asks  | bridge: get_desk_info             |
- |   check_availability (read only)  |        |   (read only)                     |
+ |   check_availability (read only), |        |   (read only)                     |
+ |   hold_bikes (desk only, opens    |        |                                   |
+ |   Saltline's own window)          |        |                                   |
  +-----------------------------------+        +-----------------------------------+
    The partner's network runs in the caller's page, on the visitor's model; it reads
    the partner's site only through that site's bridge, in a frame on its own origin.
+   A hold asked for by the desk is placed in a window on Saltline's origin, after the
+   visitor types their name there; the desk never sees the name.
 ```
 
-The sites are fictional, and holds are kept in each visitor's own browser (there is no server), so other visitors do not see them.
+The sites are fictional, and holds are kept in each visitor's own browser (there is no server), so other visitors do not see them. A hold made through the desk is saved in Saltline's own storage in that browser, because Saltline's window is a page on Saltline's origin, so Saltline's page shows it.
 
 ![Saltline's page with the live "at the counter" panel and the four section tiles](docs/shot-home.png)
 
@@ -95,7 +99,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 58 tests with a scripted model
+pnpm test         # astro build, both network checks, 68 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
@@ -104,9 +108,10 @@ To chat, open **AI model settings** in the assistant section and paste a key for
 
 `peers/visitor-desk/` is a second, plain static site on a second origin: the town's visitor desk, with ferry times, fares, parking and events. Its assistant can ask Saltline's network about bikes. Before anything is sent, a consent card shows "Saltline Cycles & Coffee", its host and the first 140 characters of the request. **Always allow** skips the card for that host until the page is reloaded.
 
-- Saltline's network then runs in the desk visitor's browser, on that visitor's key and model, within the desk's step limit. It gets only the reads Saltline's bridge shares (`get_shop_state`, `check_availability`), each run in a hidden frame on Saltline's origin. Holds stay on Saltline's own page.
+- Saltline's network then runs in the desk visitor's browser, on that visitor's key and model, within the desk's step limit. It gets the reads Saltline's bridge shares (`get_shop_state`, `check_availability`), each run in a hidden frame on Saltline's origin, and one write, `hold_bikes`, shared only with the desk's origin.
+- **The desk can hold bikes at Saltline.** `hold_bikes` (public/bridge/hold-window.js, made from the runtime's write-window template) takes only the bike, count, date and length. The call opens Saltline's own window (a top-level page on Saltline's origin, not a frame in the desk's page), which checks the request with the same `ShopPage` rules as the page's hold form, shows the bikes, date, length and total, and asks for the visitor's name. **Hold these bikes** places the hold with the page's own `fillHoldForm` and `placeHold`; the desk gets back the code, what was held and the total, never the name. **Cancel**, or closing the window, holds nothing. A refused request (closed day, too many bikes) gets Saltline's reason and no window.
 - The desk's rules tell its assistant never to put names, emails, phone numbers or hold codes in a request. The runtime does not filter requests, so the visitor checks the card.
-- **No AI key?** The desk has its own "Watch a replay": the wording is scripted, but the consent card is real, and after **Allow** the page really opens Saltline's bridge on Saltline's origin and reads e-bike availability for the next Saturday. **Don't allow** sends nothing.
+- **No AI key?** The desk has its own "Watch a replay": the wording is scripted, but the consent card is real, and after **Allow** the page really opens Saltline's bridge on Saltline's origin and reads e-bike availability for the next Saturday. **Don't allow** sends nothing. It then offers to hold the bikes: **Open Saltline Cycles & Coffee** opens Saltline's real hold window, and the hold you confirm there is real (in this browser).
 - **The link goes both ways.** Saltline's assistant asks the desk about ferry times ("Which boat back to Seacrest after a half-day ride from 10:00?"), with the same card first. If the desk's network would then call Saltline back, the runtime skips that call (no loops). The linking tests run every check in both directions.
 - Other sites can call the desk too, at `https://<desk host>/port_gable_desk`.
 

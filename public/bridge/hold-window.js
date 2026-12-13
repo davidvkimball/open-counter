@@ -269,7 +269,7 @@ export class HoldWindow {
   static addStyles() {
     const style = document.createElement("style");
     style.textContent = `
-      :root { --ink: #111417; --paper: #f7f5f0; --blue: #00577a; --orange: #a63a00; --muted: #565d63; --line: #d8d3c8; }
+      :root { --ink: #111417; --paper: #f7f5f0; --blue: #00577a; --orange: #a63a00; --muted: #565d63; --line: #8a8478; }
       * { box-sizing: border-box; }
       body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", "Selawik", system-ui, sans-serif; }
       header { background: var(--blue); color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }

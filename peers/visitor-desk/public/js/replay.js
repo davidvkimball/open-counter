@@ -2,7 +2,9 @@
 // consent card and the call to Saltline are real: after you allow it, this page opens
 // Saltline's action bridge (a hidden frame on Saltline's own origin, the same bridge
 // Saltline's network uses when it runs here) and reads bike availability from it.
-// Declining sends nothing.
+// Declining sends nothing. Then it offers to hold the bikes: that opens Saltline's own
+// window (Saltline's bridge, top-level on Saltline's origin), where the visitor types their
+// name and confirms. This page gets back only the hold code and what was held.
 import { ActionBridgeClient } from "../runtime/action-transport.js";
 import { DESK, portGableDate } from "./desk.js";
 
@@ -94,6 +96,104 @@ function askConsent(list, partner, host, request) {
   });
 }
 
+const PROTOCOL = "nsdeploy-actions-v1"; // the runtime's action bridge protocol
+
+/**
+ * Run one action in a partner window the visitor already opened, over the runtime's bridge
+ * protocol: wait for the window's "ready", hand it a MessageChannel port, send the call and
+ * wait for the answer. The window was opened in the visitor's click, so no browser blocks it.
+ *
+ * :param popup: The partner's bridge window.
+ * :param origin: The partner's origin, the only one whose messages count.
+ * :param name: The action's name.
+ * :param args: Its arguments.
+ * :return: A promise of the action's result; rejects if the window closes or the call fails.
+ */
+export function callInWindow(popup, origin, name, args, { timeoutMs = 600000, closeAfterMs = 1500 } = {}) {
+  return new Promise((resolve, reject) => {
+    let port = null;
+    let over = false;
+    const finish = (settle, value, closeLater) => {
+      if (over) return;
+      over = true;
+      clearInterval(watch);
+      clearTimeout(timer);
+      window.removeEventListener("message", receive);
+      port?.close();
+      // Leave the result in view for a moment; the window also closes itself.
+      setTimeout(() => { try { popup.close(); } catch { /* already closed */ } }, closeLater ? closeAfterMs : 0);
+      settle(value);
+    };
+    const receive = (event) => {
+      if (port || event.source !== popup || event.origin !== origin || event.data?.protocol !== PROTOCOL || event.data?.type !== "ready") return;
+      const channel = new MessageChannel();
+      port = channel.port1;
+      port.onmessage = ({ data }) => {
+        if (data?.id !== 1) return;
+        if (data.ok) finish(resolve, data.value, true);
+        else finish(reject, new Error(data.error), true);
+      };
+      popup.postMessage({ protocol: PROTOCOL, type: "connect" }, origin, [channel.port2]);
+      port.postMessage({ id: 1, type: "execute", name, args, requestId: `desk-${name}-${Date.now()}` });
+    };
+    window.addEventListener("message", receive);
+    const watch = setInterval(() => {
+      if (popup.closed) finish(reject, new Error("Saltline's window was closed before it answered. Nothing was held."), false);
+    }, 400);
+    const timer = setTimeout(() => finish(reject, new Error("Saltline's window did not answer in time. Check Saltline's page before trying again."), false), timeoutMs);
+  });
+}
+
+/**
+ * Offer to hold the bikes. "Hold them" opens Saltline's window in the click itself.
+ * Resolves with the open window, or null for "No thanks" or a blocked window.
+ */
+function offerHold(list, partner, host, url, what) {
+  const card = document.createElement("li");
+  card.className = "consent";
+  card.tabIndex = -1;
+  const title = document.createElement("p");
+  title.className = "consent-title";
+  title.textContent = `Hold ${what} at ${partner}?`;
+  const sent = document.createElement("p");
+  sent.className = "consent-sent";
+  sent.textContent = `${partner} opens its own window on ${host}. You check the hold and type your name there.`;
+  const note = document.createElement("p");
+  note.className = "consent-note";
+  note.textContent = "This page never sees your name. It gets back the hold code and what was held.";
+  const hold = document.createElement("button");
+  hold.type = "button";
+  hold.textContent = `Open ${partner}`;
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "ghost";
+  skip.textContent = "No thanks";
+  const actions = document.createElement("p");
+  actions.className = "consent-actions";
+  actions.append(hold, skip);
+  card.append(title, sent, note, actions);
+  list.append(card);
+  keepInView(list, card);
+  return new Promise((resolve) => {
+    const done = (popup) => {
+      card.focus({ preventScroll: true });
+      hold.disabled = true;
+      skip.disabled = true;
+      card.classList.add(popup ? "allowed" : "denied");
+      resolve(popup);
+    };
+    hold.addEventListener("click", () => {
+      const popup = window.open(url, "_blank", "popup,width=640,height=720");
+      if (!popup) {
+        note.textContent = "Your browser blocked the window. Allow pop-ups for this page, then click again.";
+        return;
+      }
+      done(popup);
+    });
+    skip.addEventListener("click", () => done(null), { once: true });
+  });
+}
+
 export async function playDeskReplay(list, { delay = 900, saltline } = {}) {
   list.replaceChildren();
   const partner = DESK.partners[0];
@@ -114,6 +214,7 @@ export async function playDeskReplay(list, { delay = 900, saltline } = {}) {
     return;
   }
   const client = new ActionBridgeClient(`${origin}/bridge/action-bridge.html`, partner.name);
+  let holdArgs = null;
   try {
     await client.connect();
     const catalog = await client.request("catalog");
@@ -132,7 +233,9 @@ export async function playDeskReplay(list, { delay = 900, saltline } = {}) {
     if (!result.ok) {
       line(list, "replay-agent", `desk: Saltline says: ${result.reason}`);
     } else if (ebike.enough) {
-      line(list, "replay-agent", `desk: ${taken}Saltline has ${ebike.free} e-bikes free on ${result.weekday} ${day} (open ${result.hours}). Two for the day is ${money(ebike.fullDayTotal)}, paid at pickup. The 08:30 from Seacrest lands at 09:05, well before their 11:00 rental cutoff. To hold them, use Saltline's page: ${partner.page}`);
+      line(list, "replay-agent", `desk: ${taken}Saltline has ${ebike.free} e-bikes free on ${result.weekday} ${day} (open ${result.hours}). Two for the day is ${money(ebike.fullDayTotal)}, paid at pickup. The 08:30 from Seacrest lands at 09:05, well before their 11:00 rental cutoff. I can ask Saltline to hold them.`);
+      await sleep(delay);
+      holdArgs = { bike: "ebike", count: 2, date: day, duration: "full" };
     } else {
       line(list, "replay-agent", `desk: Saltline has only ${ebike.free} e-bike${ebike.free === 1 ? "" : "s"} free on either Saturday. Cruisers are a good second choice; ask on their page: ${partner.page}`);
     }
@@ -140,6 +243,32 @@ export async function playDeskReplay(list, { delay = 900, saltline } = {}) {
     line(list, "replay-call", `could not reach Saltline's bridge: ${error.message}`);
   } finally {
     client.dispose();
+  }
+  if (holdArgs) await playHold(list, partner, origin, holdArgs);
+}
+
+/** The hold, placed for real in Saltline's own window after the visitor opens it. */
+async function playHold(list, partner, origin, args) {
+  const host = new URL(origin).host;
+  const popup = await offerHold(list, partner.name, host, `${origin}/bridge/action-bridge.html`, `2 e-bikes for ${args.date}`);
+  if (!popup) {
+    line(list, "replay-agent", `desk: No problem. You can hold them on Saltline's page too: ${partner.page}`);
+    return;
+  }
+  line(list, "replay-call", `opened ${host}/bridge in its own window; calls hold_bikes(${JSON.stringify(args)})`);
+  try {
+    const held = await callInWindow(popup, origin, "hold_bikes", args);
+    if (held.ok) {
+      line(list, "replay-call", `${host} hold_bikes: ok, code ${held.code} (no name came back)`);
+      await sleep(400);
+      line(list, "replay-agent", `desk: Done. Saltline is holding ${held.count} ${held.bikeName.toLowerCase()}s for ${held.date}, code ${held.code}. ${money(held.total)}, paid at pickup. ${held.policy} You can find the hold on Saltline's page with the code and your last name: ${partner.page}`);
+    } else {
+      line(list, "replay-call", `${host} hold_bikes: ${held.reason}`);
+      line(list, "replay-agent", `desk: Nothing was held. ${held.reason.startsWith("The visitor cancelled") ? "Ask again any time." : `Saltline says: ${held.reason}`}`);
+    }
+  } catch (error) {
+    line(list, "replay-call", `hold_bikes: ${error.message}`);
+    line(list, "replay-agent", "desk: Saltline didn't confirm a hold, so nothing was held from here.");
   }
 }
 
