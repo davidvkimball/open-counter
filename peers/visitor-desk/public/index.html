@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Port Gable Visitor Desk</title>
     <meta name="description" content="Ferry times, fares, parking and events in Port Gable, with an assistant that can ask local businesses for you. A fictional demo town for the Open Agentic Web." />
+    <meta name="theme-color" content="#073f2e" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="assistant.css" />
     <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest" />
@@ -13,39 +17,37 @@
     <script type="module" src="site.js"></script>
   </head>
   <body>
-    <header class="hero">
-      <p class="eyebrow">Port Gable, Washington (a fictional town)</p>
-      <h1>visitor desk</h1>
-      <p class="lede">Ferries, parking, what's on, and an assistant that can ask the shops in town for you.</p>
+    <header class="bar">
+      <span class="brand"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2"/><path d="M12 9.189V13"/><path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg><span class="town">Port Gable </span>Visitor Desk</span>
+      <nav aria-label="Sections"><a href="#events">On</a><a href="#practical">Info</a><a href="#assistant">Ask</a></nav>
     </header>
     <main>
-      <section id="ferry" aria-labelledby="ferry-h">
-        <h2 id="ferry-h">ferry</h2>
-        <p id="ferry-route"></p>
+      <section id="ferry" class="board" aria-labelledby="ferry-h">
+        <h1 id="ferry-h">Departures</h1>
+        <p id="ferry-route" class="board-route"></p>
         <div class="two">
-          <div><h3>from Port Gable</h3><ul id="from-gable" class="times"></ul></div>
-          <div><h3>from Seacrest</h3><ul id="from-seacrest" class="times"></ul></div>
+          <div><h2>From Port Gable</h2><ul id="from-gable" class="times"></ul></div>
+          <div><h2>From Seacrest</h2><ul id="from-seacrest" class="times"></ul></div>
         </div>
-        <p id="ferry-fares"></p>
+        <p id="ferry-fares" class="board-fares"></p>
       </section>
       <section id="events" aria-labelledby="events-h">
-        <h2 id="events-h">what's on</h2>
-        <ul id="event-list"></ul>
+        <h2 id="events-h">What's on</h2>
+        <ul id="event-list" class="events"></ul>
       </section>
       <section id="practical" aria-labelledby="practical-h">
-        <h2 id="practical-h">practical</h2>
+        <h2 id="practical-h">Practical</h2>
         <p id="parking"></p>
         <p id="restrooms"></p>
         <p id="contact"></p>
-        <p>Bikes and coffee: <a id="saltline-link" href="http://127.0.0.1:8080/">Saltline Cycles &amp; Coffee</a> at the ferry landing.</p>
+        <p>Bikes and coffee: <a id="saltline-link" href="http://127.0.0.1:8080/">Saltline Cycles &amp; Coffee</a> at the landing.</p>
       </section>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">ask the desk</h2>
-        <p>Ask about ferries, parking and events. For bikes, the assistant asks Saltline Cycles &amp; Coffee's own assistant, after you agree on a card that shows what it will send.</p>
-        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Nothing is sent to another site until you agree.</p>
+        <h2 id="assistant-heading">Ask the desk</h2>
+        <p class="sub">Ferries, parking, events. Bikes come from Saltline, with your OK.</p>
         <details id="replay" class="replay">
-          <summary>No AI key? Watch a replay</summary>
-          <p>A scripted conversation, but if you allow it, this page really reads Saltline's bike availability on Saltline's own origin. Then Saltline can open its own window to hold the bikes, and you type your name there, not here.</p>
+          <summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>No AI key? Watch a replay</summary>
+          <p class="replay-note">Scripted words. If you allow it, this page really asks Saltline, on Saltline's own site.</p>
           <button id="desk-replay-play" type="button">play the replay</button>
           <ol id="desk-replay-log" class="replay-log" aria-live="polite"></ol>
         </details>
@@ -58,10 +60,12 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        <p class="assistant-note">Your messages go to the AI provider you pick in settings. Nothing goes to another site until you agree.</p>
       </section>
     </main>
     <footer>
-      <p>Agents: this site publishes <a href="agent-manifest.json">agent-manifest.json</a> and the <a href="port_gable_desk.network.json">port_gable_desk</a> network. It is the second origin in the Open Counter demo.</p>
+      <p>For agents: <a href="agent-manifest.json">agent-manifest.json</a>, network <a href="port_gable_desk.network.json"><code>port_gable_desk</code></a></p>
+      <p class="fine">A fictional town, the second site in the Open Counter demo.</p>
     </footer>
   </body>
 </html>

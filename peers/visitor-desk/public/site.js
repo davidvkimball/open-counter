@@ -9,11 +9,13 @@
  * the same place as the page. Before each irreversible action, it shows its own
  * confirmation dialog, written for the visitor.
  */
+import { tidyRuntimeGlyphs } from "./js/tidy-runtime.js";
+
 export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Welcome to Port Gable. I can give you ferry times, fares, parking and events, and ask Saltline Cycles & Coffee about bikes for you.";
+  static GREETING = "Port Gable Visitor Desk here. I can give you ferry times, fares, parking and events, and ask Saltline Cycles & Coffee about bikes for you.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -38,6 +40,7 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      tidyRuntimeGlyphs();
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;

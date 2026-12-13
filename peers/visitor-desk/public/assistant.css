@@ -1,5 +1,7 @@
 /* Assistant layout. Append to the site's stylesheet and set the colors to the site's palette. */
-.assistant { margin-top: 48px; }
+.assistant { margin-top: 64px; }
+.assistant-note { font-size: 0.85rem; color: var(--muted, #59636e); margin-top: 12px; }
+#assistant-status { color: var(--muted, #59636e); font-size: 0.9rem; }
 
 /* The runtime reads these variables for its chat, settings and agent panels.
    The chat background below also uses --ns-bg. White text sits on --ns-primary (the
@@ -7,16 +9,19 @@
    (Send while a turn is steered), so give both at least 4.5:1 contrast with white.
    --ns-accent also underlines the chat header. */
 #agent-app {
-  --ns-font: "Segoe UI", "Selawik", system-ui, sans-serif;
-  --ns-bg: #ffffff;
-  --ns-fg: #1f2328;
-  --ns-primary: #00577a;
-  --ns-accent: #a63a00;
-  --ns-border: #d0d7de;
-  --ns-panelbg: #ffffff;
-  --ns-msgbg: #f6f8fa;
-  --ns-muted: #59636e;
+  --ns-font: "Barlow", "Segoe UI", sans-serif;
+  --ns-bg: #fbfdfc;
+  --ns-fg: #0d2a20;
+  --ns-primary: #0b5d43;
+  --ns-accent: #8a2a12;
+  --ns-border: #c9d6cf;
+  --ns-panelbg: #fbfdfc;
+  --ns-msgbg: #e4ede8;
+  --ns-muted: #4b6158;
 }
+/* The runtime's buttons are pills by default; square them to the shop's 6px corner. */
+#agent-app button, #agent-app .ns-badge, #agent-app .ns-llmbadge { border-radius: 6px; }
+#agent-app .ns-msg { border-radius: 6px; }
 
 .assistant-panels {
   display: grid;
@@ -75,11 +80,12 @@
 /* site.js and the runtime add their confirmation dialogs to <body>, outside #agent-app.
    Site h2 rules reach the heading, and the two buttons touch. A right margin keeps
    wrapped buttons lined up on the left. */
-body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.5em/1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 body > dialog button { margin-right: 8px; }
 /* site.js's dialog: the details in two columns, and a plain decline button, so the two
    choices do not look the same. */
-.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 0; border-top: 10px solid #ffd84d; border-radius: 6px; padding: 24px; font: 16px "Barlow", sans-serif; color: #0d2a20; }
+.assistant-review::backdrop { background: rgb(7 63 46 / 0.55); }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
 .assistant-review dt { font-weight: 600; }
 .assistant-review dd { margin: 0; overflow-wrap: anywhere; }

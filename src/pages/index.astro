@@ -3,8 +3,20 @@ import { SHOP, MENU, FLEET, ROUTES } from "../../public/js/shop-data.js";
 import "../styles/site.css";
 import "../styles/assistant.css";
 
-const money = (value: number) => `$${value.toFixed(2)}`;
+const money = (value: number) => `$${value.toFixed(0)}`;
+const price = (value: number) => `$${value.toFixed(2)}`;
 const hourText = (h: { open: string | null; close: string | null }) => (h.open ? `${h.open} to ${h.close}` : "Closed");
+// Lucide icons (ISC), inlined so the page loads no icon font.
+const icon = {
+  bike: '<path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/>',
+  ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+  play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+  ship: '<path d="M12 2v2"/><path d="M12 9.189V13"/><path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+  chat: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+};
+const svg = (name: keyof typeof icon) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${icon[name]}</svg>`;
 ---
 <!doctype html>
 <html lang="en">
@@ -13,77 +25,72 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{SHOP.name}: bike rentals and coffee at the ferry dock</title>
     <meta name="description" content="Rent a cruiser, e-bike, kids bike or tandem by the Port Gable ferry dock, grab a coffee, and ask our assistant anything. A fictional demo shop for the Open Agentic Web." />
+    <meta name="theme-color" content="#0b5d43" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/json" href="/agent-manifest.json" title="Agent manifest" />
     <script type="module" src="/js/app.js"></script>
     <script type="module" src="/site.js"></script>
   </head>
   <body>
-    <header class="hero">
-      <p class="eyebrow">Port Gable ferry landing</p>
-      <h1>saltline <span>cycles &amp; coffee</span></h1>
-      <p class="lede">Bikes by the day, coffee by the cup, and an AI assistant that works this page's own forms, which other sites' agents can call too.</p>
-      <nav class="tiles" aria-label="Sections">
-        <a class="tile t-blue" href="#bikes"><strong>bikes</strong><span>{FLEET.length} kinds to rent</span></a>
-        <a class="tile t-orange" href="#hold"><strong>hold</strong><span>free, pay at pickup</span></a>
-        <a class="tile t-green" href="#coffee"><strong>coffee</strong><span>{MENU.length} things we make</span></a>
-        <a class="tile t-purple" href="#assistant"><strong>ask</strong><span>our AI counter</span></a>
+    <header class="bar">
+      <a class="brand" href="#top" aria-label="Saltline Cycles and Coffee, home"><Fragment set:html={svg("bike")} /><span>Saltline</span></a>
+      <nav aria-label="Sections">
+        <a href="#bikes">Bikes</a>
+        <a href="#hold">Hold</a>
+        <a href="#coffee">Coffee</a>
+        <a href="#assistant">Ask</a>
       </nav>
-      <p class="watch"><a id="watch" class="watch-link" href="#replay">watch the agent work, no AI key needed</a></p>
-      <p class="demo-note">A fictional shop, built as a demo of an open agentic website. No real holds are made.</p>
-      <aside id="today" class="today" aria-labelledby="today-h" hidden>
-        <h2 id="today-h" class="today-h">at the counter</h2>
-        <p id="today-status" class="today-status"></p>
+    </header>
+
+    <div class="hero" id="top">
+      <div class="hero-copy">
+        <h1>Bikes &amp; coffee by the boat</h1>
+        <p class="where"><Fragment set:html={svg("pin")} />Port Gable landing, 50 steps off the boat</p>
+        <p class="actions">
+          <a class="btn" href="#hold"><Fragment set:html={svg("ticket")} />Hold a bike</a>
+          <a id="watch" class="btn ghost" href="#replay"><Fragment set:html={svg("play")} />Watch the agent work</a>
+        </p>
+      </div>
+      <aside id="today" class="ticket" aria-labelledby="today-h" hidden>
+        <div class="ticket-top">
+          <h2 id="today-h">Rental board</h2>
+          <p id="today-status" class="today-status"></p>
+        </div>
         <p id="today-hours" class="today-hours"></p>
         <p id="today-for" class="today-for"></p>
         <ul id="today-bikes" class="today-bikes"></ul>
-        <p class="today-note">Live from the same rules the assistant and the forms use.</p>
+        <p class="ticket-no" aria-hidden="true">No. 2718</p>
       </aside>
-    </header>
+    </div>
 
     <main>
-      <section id="hours" aria-labelledby="hours-h">
-        <h2 id="hours-h">hours</h2>
-        <table class="hours">
+      <section id="bikes" aria-labelledby="bikes-h">
+        <h2 id="bikes-h">Rates</h2>
+        <table class="rates">
+          <thead><tr><th scope="col">Bike</th><th scope="col">Half day</th><th scope="col">Full day</th><th scope="col">Ages</th></tr></thead>
           <tbody>
-            {SHOP.hours.map((h) => (<tr><th scope="row">{h.day}</th><td>{hourText(h)}</td></tr>))}
+            {FLEET.map((b) => (
+              <tr><th scope="row">{b.name}<small>{b.note}</small></th><td>{money(b.halfDay)}</td><td>{money(b.fullDay)}</td><td>{b.minAge}+</td></tr>
+            ))}
           </tbody>
         </table>
-        <p id="contact">{SHOP.address}. Call {SHOP.phone} or email {SHOP.email}.</p>
-        <p>{SHOP.pickup}</p>
-      </section>
-
-      <section id="bikes" aria-labelledby="bikes-h">
-        <h2 id="bikes-h">bikes</h2>
-        <ul class="cards">
-          {FLEET.map((b) => (
-            <li class="card">
-              <h3>{b.name}</h3>
-              <p class="price">{money(b.halfDay)} half day <span>/</span> {money(b.fullDay)} full day</p>
-              <p>{b.note}</p>
-              <p class="meta">Ages {b.minAge}+. Fleet of {b.count}.</p>
-            </li>
-          ))}
+        <ul class="routes" aria-label="Rides from the shop">
+          {ROUTES.map((r) => (<li><strong>{r.name}</strong><span>{r.miles} mi, {r.climb}</span></li>))}
         </ul>
-        <h3>rides from the shop</h3>
-        <ul class="routes">
-          {ROUTES.map((r) => (<li><strong>{r.name}</strong>, {r.miles} miles, {r.climb}. {r.note}</li>))}
-        </ul>
-      </section>
-
-      <section id="availability" aria-labelledby="avail-h">
-        <h2 id="avail-h">what's free</h2>
-        <form id="availability-form" class="row">
-          <label>Date <input type="date" name="date" required /></label>
-          <label>Bikes <input type="number" name="count" min="1" max="6" value="1" required /></label>
-          <button type="submit">Check</button>
-        </form>
-        <div id="availability-result" aria-live="polite"></div>
       </section>
 
       <section id="hold" aria-labelledby="hold-h">
-        <h2 id="hold-h">hold bikes</h2>
-        <p>{SHOP.payment} {SHOP.holdPolicy}</p>
+        <h2 id="hold-h">Hold a bike</h2>
+        <p class="sub">Free. Pay at pickup. Kept until 11:00.</p>
+        <form id="availability-form" class="row" aria-label="What's free">
+          <label>Date <input type="date" name="date" required /></label>
+          <label>Bikes <input type="number" name="count" min="1" max="6" value="1" required /></label>
+          <button type="submit" class="ghost">Check what's free</button>
+        </form>
+        <div id="availability-result" aria-live="polite"></div>
+
         <form id="hold-form" class="grid">
           <label>Bike
             <select name="bike" required>
@@ -100,10 +107,10 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
             </select>
           </label>
           <label class="wide">First and last name <input type="text" name="customer" autocomplete="name" required /></label>
-          <p id="hold-quote" class="wide" aria-live="polite"></p>
-          <button type="submit">Place the hold</button>
+          <p id="hold-quote" class="wide quote" aria-live="polite"></p>
+          <button type="submit"><Fragment set:html={svg("ticket")} />Place the hold</button>
         </form>
-        <p id="hold-result" aria-live="polite"></p>
+        <p id="hold-result" class="stub" aria-live="polite"></p>
         {/* Only used if the owner sets SHOP.holdInbox to "netlify": Netlify Forms reads this
             at deploy time to learn the fields each hold sends (public/js/hold-inbox.js). Never shown. */}
         <form name="hold" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
@@ -113,30 +120,41 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
           <input name="date" tabindex="-1" /><input name="length" tabindex="-1" /><input name="total" tabindex="-1" />
         </form>
 
-        <h3>find my hold</h3>
-        <form id="lookup-form" class="row">
-          <label>Code <input type="text" name="code" placeholder="SL-2718" required /></label>
-          <label>Last name <input type="text" name="lastName" placeholder="Rivera" required /></label>
-          <button type="submit">Look up</button>
-        </form>
-        <p id="lookup-result" aria-live="polite"></p>
+        <details class="lookup">
+          <summary>Find my hold</summary>
+          <form id="lookup-form" class="row">
+            <label>Code <input type="text" name="code" placeholder="SL-2718" required /></label>
+            <label>Last name <input type="text" name="lastName" placeholder="Rivera" required /></label>
+            <button type="submit" class="ghost">Look up</button>
+          </form>
+          <p id="lookup-result" aria-live="polite"></p>
+        </details>
       </section>
 
       <section id="coffee" aria-labelledby="coffee-h">
-        <h2 id="coffee-h">coffee</h2>
+        <h2 id="coffee-h">Coffee</h2>
         <ul class="menu">
-          {MENU.map((m) => (<li><span>{m.name}</span><span class="dots"></span><span>{money(m.price)}</span><small>{m.note}</small></li>))}
+          {MENU.map((m) => (<li><span>{m.name}</span><span class="dots"></span><span>{price(m.price)}</span><small>{m.note}</small></li>))}
         </ul>
-        <p>Order at the counter. We don't take orders ahead.</p>
+        <p class="sub">Order at the counter.</p>
+      </section>
+
+      <section id="hours" aria-labelledby="hours-h">
+        <h2 id="hours-h">Hours</h2>
+        <table class="hours">
+          <tbody>
+            {SHOP.hours.map((h) => (<tr><th scope="row">{h.day.slice(0, 3)}</th><td>{hourText(h)}</td></tr>))}
+          </tbody>
+        </table>
+        <p id="contact" class="contact"><Fragment set:html={svg("pin")} />{SHOP.address}<br /><Fragment set:html={svg("phone")} />{SHOP.phone}, {SHOP.email}</p>
       </section>
 
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">ask saltline</h2>
-        <p>Ask about hours, coffee, bikes and rides, check what's free, or have the assistant hold bikes for you. For ferry times it asks the Port Gable Visitor Desk's own assistant, after you agree on a card that shows what it will send.</p>
-        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens, and nothing is sent to another site until you agree.</p>
+        <h2 id="assistant-heading"><Fragment set:html={svg("chat")} />Ask the counter</h2>
+        <p class="sub">Hours, bikes, rides, holds. Ferry times come from the Visitor Desk, with your OK.</p>
         <details id="replay" class="replay">
-          <summary>No AI key? Watch a replay</summary>
-          <p>A scripted conversation that calls the same actions the assistant uses, for real: watch the hold form on this page fill in, then confirm the hold in the dialog (a demo: no real hold is made). The actions are real; the wording and the ride planner's reply are scripted. A live assistant needs your own AI key (settings below).</p>
+          <summary><Fragment set:html={svg("play")} />No AI key? Watch a replay</summary>
+          <p class="replay-note">Scripted words, real actions. No real hold is made.</p>
           <button id="replay-play" type="button">play the replay</button>
           <ol id="replay-log" class="replay-log" aria-live="polite"></ol>
         </details>
@@ -149,13 +167,14 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        <p class="assistant-note">Your messages go to the AI provider you pick in settings. Nothing goes to another site until you agree.</p>
       </section>
     </main>
 
     <footer>
-      <p>Agents: this site publishes <a href="/agent-manifest.json">agent-manifest.json</a> and the <a href="/saltline_counter.network.json">saltline_counter</a> network, following the Worldwide Agentic Web MVP spec. Network URL: <code>/saltline_counter</code>.</p>
-      <p>Other sites can call this shop: try the <a id="desk-link" href="http://localhost:8081/">Port Gable Visitor Desk</a>, whose assistant asks Saltline about bikes after you allow it.</p>
-      <p>Built with Astro and Open Counter. Browser runtime from nsdeploy and agentify-website (Apache 2.0).</p>
+      <p><Fragment set:html={svg("ship")} />Next boat? <a id="desk-link" href="http://localhost:8081/">Port Gable Visitor Desk</a></p>
+      <p>For agents: <a href="/agent-manifest.json">agent-manifest.json</a>, network <a href="/saltline_counter.network.json"><code>/saltline_counter</code></a></p>
+      <p class="fine">A fictional shop, built to demo an open agentic website. No real holds are made.</p>
     </footer>
   </body>
 </html>

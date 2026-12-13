@@ -4,42 +4,34 @@
 <meta charset="utf-8" />
 <title>Open Counter cover</title>
 <style>
+  @font-face { font-family: "Barlow Condensed"; src: url("../public/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "Barlow"; src: url("../public/fonts/barlow-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Barlow"; src: url("../public/fonts/barlow-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
   html, body { margin: 0; width: 1500px; height: 1000px; overflow: hidden; }
-  body { background: #111417; color: #fff; font-family: "Segoe UI", "Selawik", system-ui, sans-serif; position: relative; }
-  .title { position: absolute; left: 90px; top: 70px; }
-  .title h1 { font-weight: 300; font-size: 150px; margin: 0; line-height: 1; letter-spacing: -0.03em; }
-  .title p { font-weight: 300; font-size: 40px; margin: 14px 0 0; color: #c9d3da; max-width: 1100px; }
-  .tile { position: absolute; padding: 26px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
-  .tile strong { font-weight: 300; font-size: 54px; line-height: 1.05; }
-  .tile span { font-size: 24px; margin-top: 8px; }
-  .shop { left: 90px; top: 460px; width: 420px; height: 420px; background: #00577a; }
-  .desk { left: 990px; top: 460px; width: 420px; height: 420px; background: #2d6a1f; }
-  .card { position: absolute; left: 560px; top: 560px; width: 380px; background: #fff; color: #111417; padding: 22px 24px; box-sizing: border-box; border-top: 8px solid #a63a00; }
-  .card b { display: block; font-size: 26px; font-weight: 600; margin-bottom: 8px; }
-  .card p { margin: 0 0 14px; font-size: 21px; color: #3a4148; }
-  .card .buttons { display: flex; gap: 10px; }
-  .card .buttons div { font-size: 20px; padding: 8px 16px; border: 2px solid #00577a; }
-  .card .buttons .yes { background: #00577a; color: #fff; }
-  .arrow { position: absolute; top: 668px; height: 6px; background: #c9d3da; }
-  .a1 { left: 510px; width: 50px; }
-  .a2 { left: 940px; width: 50px; }
-  .files { position: absolute; left: 90px; top: 912px; font-family: "Cascadia Code", Consolas, monospace; font-size: 22px; color: #8fa1ad; }
+  body { background: #0b5d43; color: #fbfdfc; font-family: "Barlow", sans-serif; position: relative; }
+  h1 { position: absolute; left: 90px; top: 80px; margin: 0; font: 700 190px/0.85 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+  .tag { position: absolute; left: 94px; top: 440px; margin: 0; font-size: 38px; color: #cfe6dc; max-width: 640px; line-height: 1.3; }
+  .ticket { position: absolute; left: 880px; top: 110px; width: 520px; padding: 40px 44px 36px 70px; box-sizing: border-box; background: #ffd84d; color: #2b2208; border-radius: 10px;
+    -webkit-mask: radial-gradient(circle 18px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 18px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat; }
+  .ticket::before { content: ""; position: absolute; left: 30px; top: 24px; bottom: 24px; border-left: 3px dashed rgb(43 34 8 / 0.35); }
+  .ticket .code { font: 700 96px/1 "Barlow Condensed", sans-serif; letter-spacing: 0.03em; }
+  .ticket .what { font-size: 30px; font-weight: 600; margin: 18px 0 0; line-height: 1.3; }
+  .ticket .via { font-size: 24px; margin: 26px 0 0; padding-top: 18px; border-top: 2px solid #2b2208; line-height: 1.35; }
+  .board { position: absolute; left: 90px; bottom: 90px; display: flex; gap: 10px; }
+  .board div { font: 700 64px/1 "Barlow Condensed", sans-serif; padding: 16px 22px; background: #073f2e; border-radius: 6px; }
+  .board .next { background: #ffd84d; color: #2b2208; }
+  .files { position: absolute; left: 880px; bottom: 100px; width: 520px; font-size: 24px; color: #9cc4b3; line-height: 1.5; }
 </style>
 </head>
 <body>
-  <div class="title">
-    <h1>open counter</h1>
-    <p>Your shop's Astro site, open to every agent. Another site's assistant can book here and never see the customer's name.</p>
+  <h1>Open<br />Counter</h1>
+  <p class="tag">A shop's Astro site, open to every agent. The town's assistant holds bikes here and never sees your name.</p>
+  <div class="ticket">
+    <div class="code">SL-2718</div>
+    <p class="what">2 x Electric bike, Saturday, full day. $140 at pickup.</p>
+    <p class="via">Held by the Visitor Desk's assistant, in Saltline's own window.</p>
   </div>
-  <div class="tile shop"><strong>saltline<br />cycles &amp; coffee</strong><span>hours, menu, bikes, holds: 5 site actions, 2 agents</span></div>
-  <div class="arrow a1"></div>
-  <div class="card">
-    <b>Hold 2 e-bikes at Saltline?</b>
-    <p>Full day, Saturday · $140.00<br />Your name stays on Saltline's page. The desk gets the hold code.</p>
-    <div class="buttons"><div class="yes">Hold these bikes</div><div>Cancel</div></div>
-  </div>
-  <div class="arrow a2"></div>
-  <div class="tile desk"><strong>port gable<br />visitor desk</strong><span>a second origin: its assistant holds bikes at Saltline, in Saltline's own window</span></div>
-  <div class="files">agent-manifest.json · saltline_counter.network.json · links.json · bridge/ · MVP spec 0.3</div>
+  <div class="board"><div>11:00</div><div class="next">12:40</div><div>14:20</div></div>
+  <div class="files">agent-manifest.json, saltline_counter network, action bridge, MVP spec 0.3</div>
 </body>
 </html>

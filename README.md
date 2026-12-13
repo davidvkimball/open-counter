@@ -41,7 +41,7 @@ How the two sites fit together (each arrow waits for the visitor's Allow):
 
 The sites are fictional, and holds are kept in each visitor's own browser (there is no server), so other visitors do not see them. A real shop can also have each hold sent to it through its host's form service (see "Holds can reach the owner" below). A hold made through the desk is saved in Saltline's own storage in that browser, because Saltline's window is a page on Saltline's origin, so Saltline's page shows it.
 
-![Saltline's page with the live "at the counter" panel and the four section tiles](docs/shot-home.png)
+![Saltline's home page: the headline, the hold button, and the live rental board printed as a yellow claim ticket](docs/shot-home.png)
 
 ![The no-key replay: the assistant checks availability, then fills the hold form on the page, which flashes so you can see what the agent changed](docs/shot-replay.png)
 

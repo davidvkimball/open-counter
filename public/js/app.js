@@ -64,7 +64,16 @@ function renderForm(state) {
   renderQuote();
   if (state.lastHold) {
     const h = state.lastHold;
-    $("#hold-result").textContent = `Held: ${h.count} x ${h.bikeName} on ${h.date}, ${h.duration === "half" ? "half day" : "full day"}, ${money(h.total)} at pickup. Your code is ${h.code}. ${h.policy}`;
+    // Printed as a ticket stub: the code large, the details under it.
+    const code = document.createElement("strong");
+    code.className = "stub-code";
+    code.textContent = h.code;
+    const what = document.createElement("span");
+    what.className = "stub-what";
+    what.textContent = `Held: ${h.count} x ${h.bikeName} on ${h.date}, ${h.duration === "half" ? "half day" : "full day"}, ${money(h.total)} at pickup. Your code is ${h.code}.`;
+    const policy = document.createElement("small");
+    policy.textContent = h.policy;
+    $("#hold-result").replaceChildren(code, what, policy);
   }
 }
 

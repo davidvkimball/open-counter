@@ -10,6 +10,8 @@ import { App } from "./js/shop.js";
  * the same place as the page. Before each irreversible action, it shows its own
  * confirmation dialog, written for the visitor.
  */
+import { tidyRuntimeGlyphs } from "./js/tidy-runtime.js";
+
 export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
@@ -46,6 +48,7 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      tidyRuntimeGlyphs();
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
