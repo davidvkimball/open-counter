@@ -19,7 +19,7 @@ export const DESK = {
     {
       name: "Saltline Cycles & Coffee",
       what: "bike rentals and coffee at the ferry landing",
-      page: "http://127.0.0.1:8080/",
+      page: "https://saltline-cycles.netlify.app/",
     },
   ],
   notOffered: ["ferry tickets (buy at the terminal booth)", "lodging bookings", "guided tours"],

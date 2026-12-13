@@ -20,7 +20,7 @@
         "version": 1
     },
     "link_labels": {
-        "http://localhost:8081/port_gable_desk": "Port Gable Visitor Desk"
+        "https://port-gable-desk.netlify.app/port_gable_desk": "Port Gable Visitor Desk"
     },
     "commondefs": {
         "replacement_strings": {
@@ -89,7 +89,7 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["ride_planner", "http://localhost:8081/port_gable_desk"]
+            "tools": ["ride_planner", "https://port-gable-desk.netlify.app/port_gable_desk"]
         },
         {
             "name": "ride_planner",

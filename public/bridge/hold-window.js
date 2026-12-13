@@ -18,7 +18,7 @@ export class HoldWindow {
    * scripts/set-partner-origin.mjs rewrites it with the desk's hosted origin.
    */
   static CALLERS = [
-    "http://localhost:8081",
+    "https://port-gable-desk.netlify.app",
   ];
 
   static SITE_NAME = "Saltline Cycles & Coffee";

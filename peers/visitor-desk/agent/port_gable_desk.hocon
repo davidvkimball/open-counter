@@ -18,7 +18,7 @@
         "version": 1
     },
     "link_labels": {
-        "http://127.0.0.1:8080/saltline_counter": "Saltline Cycles & Coffee"
+        "https://saltline-cycles.netlify.app/saltline_counter": "Saltline Cycles & Coffee"
     },
     "commondefs": {
         "replacement_strings": {
@@ -84,7 +84,7 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["http://127.0.0.1:8080/saltline_counter"]
+            "tools": ["https://saltline-cycles.netlify.app/saltline_counter"]
         }
     ]
 }

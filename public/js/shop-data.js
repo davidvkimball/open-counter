@@ -13,7 +13,7 @@ export const SHOP = {
   // site; or a form endpoint URL the owner controls.
   holdInbox: null,
   // The partner site the assistant asks about ferries (set by scripts/set-partner-origin.mjs).
-  partners: [{ name: "Port Gable Visitor Desk", page: "http://localhost:8081/", asks: "ferry times and fares" }],
+  partners: [{ name: "Port Gable Visitor Desk", page: "https://port-gable-desk.netlify.app/", asks: "ferry times and fares" }],
   // 0 is Sunday. null means closed all day.
   hours: [
     { day: "Sunday", open: "08:00", close: "16:00" },
