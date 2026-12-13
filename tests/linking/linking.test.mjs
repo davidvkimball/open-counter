@@ -884,6 +884,33 @@ class LinkingTest {
   }
 
   /**
+   * L15 (Open Counter): Saltline's agent, running for the desk, may ask for a hold with
+   * website_hold_bikes, the one write Saltline shares with the desk. A write never runs in
+   * the hidden frame: the runtime offers to open Saltline's own window first. Here the
+   * visitor does not open it (the test web blocks pop-ups and cancels dialogs), so nothing
+   * is held and the agent gets no success.
+   */
+  static async testPartnerWriteNeedsWindow() {
+    const setup = await LinkingTest.setUp("desk-to-saltline", 1);
+    assert.ok(setup.shared.tools.includes("website_hold_bikes"), "Saltline does not share hold_bikes with the desk.");
+    setup.router.read("website_hold_bikes", { bike: "ebike", count: 2, date: "2099-01-03", duration: "full" });
+    const run = await LinkingTest.run(setup, "", "allow");
+    const web = setup.web;
+    assert.equal(run.cards.length, 1, "Expected exactly one consent card.");
+    for (const frame of web.frames) {
+      assert.deepEqual(frame.executed || [], [], "A write ran in a hidden frame.");
+    }
+    assert.equal(web.dialogs.length, 1, `Expected one offer to open Saltline's window: ${JSON.stringify(web.dialogs)}`);
+    assert.match(web.dialogs[0], new RegExp(SALTLINE_ORIGIN.replace(/[.]/g, "[.]")));
+    const partnerChats = setup.router.partnerChats();
+    const result = partnerChats.at(-1).toolResults[0];
+    assert.match(result, /action not started/, result);
+    assert.doesNotMatch(result, /"status":"succeeded"/, result);
+    assert.doesNotMatch(result, /SL-\d{4}/, result);
+    LinkingTest.checkKeyOnlyOnRouter(web);
+  }
+
+  /**
    * L12: the partner's manifest names its own router, with no key of its own. The partner
    * still runs on the visitor's router, nothing goes to the partner's router, and no site
    * gets the key.
@@ -1004,3 +1031,4 @@ for (const direction of Object.keys(LinkingTest.DIRECTIONS)) {
 }
 test("L10 fixture caller -> visitor desk -> Saltline: each hop asks first, all on the caller's model", LinkingTest.testSecondHop.bind(null, true));
 test("L10 fixture caller -> visitor desk -> Saltline: the desk's own allowed_peers refuses the second hop", LinkingTest.testSecondHop.bind(null, false));
+test("L15 visitor desk -> Saltline: a hold asks to open Saltline's own window and never runs in the hidden frame", LinkingTest.testPartnerWriteNeedsWindow);
