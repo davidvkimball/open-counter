@@ -40,7 +40,15 @@ export async function buildAgent({ check = false, log = console.log, site = root
     "--out", path.join(publicDir, `${network}.network.json`),
   ];
   if (check) args.push("--check");
-  log(execFileSync(process.execPath, args, { encoding: "utf8" }).trim());
+  let report;
+  try {
+    report = execFileSync(process.execPath, args, { encoding: "utf8" });
+  } catch (err) {
+    // Show the validator's own report, so a failed Astro build says what is wrong.
+    const detail = `${err.stdout || ""}${err.stderr || ""}`.trim();
+    throw new Error(`The agent network in agent/${networks[0]} is invalid.\n${detail}`);
+  }
+  log(report.trim());
 
   const cors = [
     "/agent-manifest.json",
