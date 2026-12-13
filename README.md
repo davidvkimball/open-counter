@@ -37,7 +37,7 @@ How the two sites fit together (each arrow waits for the visitor's Allow):
    visitor types their name there; the desk never sees the name.
 ```
 
-The sites are fictional, and holds are kept in each visitor's own browser (there is no server), so other visitors do not see them. A hold made through the desk is saved in Saltline's own storage in that browser, because Saltline's window is a page on Saltline's origin, so Saltline's page shows it.
+The sites are fictional, and holds are kept in each visitor's own browser (there is no server), so other visitors do not see them. A real shop can also have each hold sent to it through its host's form service (see "Holds can reach the owner" below). A hold made through the desk is saved in Saltline's own storage in that browser, because Saltline's window is a page on Saltline's origin, so Saltline's page shows it.
 
 ![Saltline's page with the live "at the counter" panel and the four section tiles](docs/shot-home.png)
 
@@ -56,6 +56,7 @@ Most small businesses that have a modern site have a static one. Open Counter ke
 - **One source of truth.** `public/js/shop-data.js` holds the hours, menu, bikes and prices. The Astro page renders it, the page's forms use it, and the agent's actions read it. The assistant reads the same facts the page shows, and its grounding rules keep it to them.
 - **The build checks the agent.** The Astro integration in `integrations/agentic-web.mjs` runs before every `astro dev` and `astro build`. It copies the browser runtime, compiles `agent/saltline_counter.hocon` into the published network JSON with the official agentify-website build, validates it, writes the action bridge and discovery files, and writes `_headers` with the CORS and CSP headers the spec needs. A broken network fails the build instead of failing in a visitor's browser.
 - **Static hosting.** No server code. Any static host works; `_headers` covers Netlify and Cloudflare Pages.
+- **Holds can reach the owner, still with no server (optional, off by default).** Set `holdInbox` in `public/js/shop-data.js` to `"netlify"` and every real hold (made on the page, by the assistant, or through the desk's hold window) is also posted to Netlify Forms on the shop's own site: code, name, bikes, date, length and total. It appears under the site's Forms tab, and Netlify can email the owner for each one. The hidden form in `src/pages/index.astro` tells Netlify the fields at deploy time. A form endpoint URL the owner controls works too. The replays' demo holds are never sent. Turned off (`null`), holds stay in the visitor's browser only.
 
 ## What it publishes
 
@@ -101,7 +102,7 @@ Needs Node 22 or newer and pnpm.
 ```shell
 pnpm install
 pnpm dev          # http://localhost:4321
-pnpm test         # astro build, both network checks, 70 tests with a scripted model
+pnpm test         # astro build, both network checks, 75 tests with a scripted model
 ```
 
 To chat, open **AI model settings** in the assistant section and paste a key for hosted Otari or another provider listed there. Use a key with a low spending limit: on localhost the runtime keeps it in a cookie other local sites can read.
