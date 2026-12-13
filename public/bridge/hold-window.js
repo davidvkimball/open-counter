@@ -8,6 +8,7 @@
 // is saved in the same browser storage as Saltline's page: the visitor finds it there later.
 import { ShopPage } from "../js/shop.js";
 import { SHOP } from "../js/shop-data.js";
+import { sendHoldToShop } from "../js/hold-inbox.js";
 
 const money = (value) => `$${Number(value).toFixed(2)}`;
 
@@ -63,7 +64,8 @@ export class HoldWindow {
     } catch {
       storage = null; // Blocked storage: the hold still works for this window.
     }
-    return new ShopPage(undefined, undefined, storage);
+    // Like the page's own hold form, it sends the hold to the shop when the owner turned that on.
+    return new ShopPage(undefined, undefined, storage, sendHoldToShop);
   }
 
   /**

@@ -3,6 +3,7 @@
 // follow one set of rules. Every method returns plain JSON data. A refusal is
 // {ok: false, reason, field} and changes nothing.
 import { SHOP, MENU, FLEET, ROUTES, DURATIONS, BOOK_AHEAD_DAYS, MAX_PER_HOLD } from "./shop-data.js";
+import { sendHoldToShop } from "./hold-inbox.js";
 
 export class ShopPage {
   static HOLDS_KEY = "saltline:holds";
@@ -13,8 +14,10 @@ export class ShopPage {
    * :param hour: Optional shop-time hour for tests. Defaults to now, or 8 when today is given.
    * :param storage: Optional Storage (localStorage) that keeps this visitor's own holds
    *     across reloads, so "find my hold" still works. A demo site has no server.
+   * :param sendHold: Optional function that sends each remembered hold to the shop
+   *     (hold-inbox.js, off unless the owner sets SHOP.holdInbox). Tests leave it out.
    */
-  constructor(today, hour, storage) {
+  constructor(today, hour, storage, sendHold) {
     const now = ShopPage.shopClock(new Date());
     this.today = today || now.date;
     this.hour = hour ?? (today ? 8 : now.hour);
@@ -24,6 +27,7 @@ export class ShopPage {
     this.lastHold = null;
     this.listeners = new Set();
     this.storage = storage || null;
+    this.sendHold = sendHold || null;
     this.seed();
     this.loadOwnHolds();
   }
@@ -278,6 +282,8 @@ export class ShopPage {
     this.holds.push(hold);
     if (remember) this.saveOwnHolds();
     this.lastHold = { code, name: check.name, ...check.quote, policy: SHOP.holdPolicy };
+    // A real hold can also go to the shop; a replay's demo hold (remember: false) never does.
+    if (remember && this.sendHold) this.sendHold({ ...this.lastHold });
     this.form = { bike: "", count: 1, date: "", duration: "full" };
     this.changed();
     return { ok: true, ...this.lastHold };
@@ -305,5 +311,5 @@ function browserStorage() {
 }
 
 export const App = {
-  page: new ShopPage(undefined, undefined, browserStorage()),
+  page: new ShopPage(undefined, undefined, browserStorage(), sendHoldToShop),
 };

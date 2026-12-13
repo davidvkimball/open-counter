@@ -104,6 +104,14 @@ const hourText = (h: { open: string | null; close: string | null }) => (h.open ?
           <button type="submit">Place the hold</button>
         </form>
         <p id="hold-result" aria-live="polite"></p>
+        {/* Only used if the owner sets SHOP.holdInbox to "netlify": Netlify Forms reads this
+            at deploy time to learn the fields each hold sends (public/js/hold-inbox.js). Never shown. */}
+        <form name="hold" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+          <input type="hidden" name="form-name" value="hold" />
+          <input name="bot-field" tabindex="-1" />
+          <input name="code" tabindex="-1" /><input name="name" tabindex="-1" /><input name="bikes" tabindex="-1" />
+          <input name="date" tabindex="-1" /><input name="length" tabindex="-1" /><input name="total" tabindex="-1" />
+        </form>
 
         <h3>find my hold</h3>
         <form id="lookup-form" class="row">
