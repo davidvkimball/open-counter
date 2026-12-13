@@ -1,8 +1,10 @@
 // Shares the shop's public reads with other agent sites that call its network.
 // Each read runs in a hidden frame on this site's origin, with this site's own code.
-// Nothing here can see a visitor's page, hold form or holds. Holds are made only on
-// this site's own page, where the visitor confirms them.
+// Nothing here can see a visitor's page, hold form or holds. The one shared write,
+// hold_bikes, opens Saltline's own window (hold-window.js), where the visitor checks the
+// hold and types their name; only the visitor desk may ask for it.
 import { ShopPage } from "../js/shop.js";
+import { HoldWindow } from "./hold-window.js";
 
 class BridgeActions {
   /** Hours, prices, the menu and bike availability are public, so any site may read them. */
@@ -11,7 +13,7 @@ class BridgeActions {
   static registerActions(actions) {
     actions.register({
       name: "get_shop_state",
-      description: "Read Saltline Cycles & Coffee's hours, address, phone, coffee menu and prices, rental bikes and prices, riding routes, hold policy, what the shop does not offer, and today's date. Changes nothing. Holds are placed only on the shop's own page.",
+      description: "Read Saltline Cycles & Coffee's hours, address, phone, coffee menu and prices, rental bikes and prices, riding routes, hold policy, what the shop does not offer, and today's date. Changes nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -35,6 +37,7 @@ class BridgeActions {
       },
       execute: (args) => new ShopPage().checkAvailability(args),
     });
+    actions.register(HoldWindow.definition());
   }
 
   static readState() {

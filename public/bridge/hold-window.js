@@ -1,0 +1,302 @@
+// Lets a partner site's assistant hold bikes at Saltline, the one write Saltline shares.
+// Made from the runtime's templates/bridge/write-window.js. bridge-actions.js registers it.
+//
+// A partner's assistant never places the hold itself. Its call opens this window on
+// Saltline's own site, where the visitor sees the bikes, the date and the price, types their
+// own name and clicks "Hold these bikes". The partner gets back only the hold code and what
+// was held, never the name. The window is a top-level page on Saltline's origin, so the hold
+// is saved in the same browser storage as Saltline's page: the visitor finds it there later.
+import { ShopPage } from "../js/shop.js";
+import { SHOP } from "../js/shop-data.js";
+
+const money = (value) => `$${Number(value).toFixed(2)}`;
+
+export class HoldWindow {
+  /**
+   * The sites allowed to ask for a hold, as exact origins with the port. Never "*".
+   * scripts/set-partner-origin.mjs rewrites it with the desk's hosted origin.
+   */
+  static CALLERS = [
+    "http://localhost:8081",
+  ];
+
+  static SITE_NAME = "Saltline Cycles & Coffee";
+
+  static CONFIRM_LABEL = "Hold these bikes";
+
+  /**
+   * Describe the shared write.
+   *
+   * :return: The action definition, without execute (added by definition()).
+   */
+  static schema() {
+    return {
+      name: "hold_bikes",
+      description: "Hold rental bikes at Saltline Cycles & Coffee for one date, in one call. Call check_availability first. A window opens on Saltline's own site, where the visitor checks the bikes, date and price and types their own name, so never ask for their name or contact details. It returns once the visitor has confirmed or cancelled there: with ok true the hold is placed, and it returns the hold code, what was held, the total paid at pickup and the hold policy. Or ok false with Saltline's reason, such as the visitor cancelling or the bikes no longer being free.",
+      effect: "irreversible",
+      availability: "bridge",
+      callerOrigins: HoldWindow.CALLERS,
+      confirmsInWindow: true,
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["bike", "count", "date", "duration"],
+        properties: {
+          bike: { type: "string", enum: ShopPage.bikeIds(), description: "Bike id from check_availability." },
+          count: { type: "integer", minimum: 1, maximum: 6, description: "How many bikes of this type." },
+          date: { type: "string", format: "date", description: "The rental date as YYYY-MM-DD." },
+          duration: { type: "string", enum: ["half", "full"], description: "half: back within 4 hours. full: back by closing." },
+        },
+      },
+    };
+  }
+
+  static definition() {
+    return { ...HoldWindow.schema(), execute: HoldWindow.start };
+  }
+
+  /** The shop as this browser sees it on Saltline's own page, with the visitor's saved holds. */
+  static freshPage() {
+    let storage = null;
+    try {
+      storage = globalThis.localStorage || null;
+    } catch {
+      storage = null; // Blocked storage: the hold still works for this window.
+    }
+    return new ShopPage(undefined, undefined, storage);
+  }
+
+  /**
+   * Check the request with the shop's own rules, the ones the page's hold form uses.
+   *
+   * :param args: The validated request.
+   * :param page: A ShopPage.
+   * :return: The quote, or a refusal with Saltline's reason.
+   */
+  static check(args, page) {
+    return page.quote(args);
+  }
+
+  /**
+   * Place the hold with the page's own methods and describe it for the calling assistant.
+   *
+   * :param args: The request.
+   * :param name: The name the visitor typed in this window.
+   * :param page: A ShopPage.
+   * :return: The result without the visitor's name, or a refusal.
+   */
+  static place(args, name, page) {
+    const filled = page.fillHoldForm(args);
+    if (!filled.ok) return filled;
+    const held = page.placeHold({ name, expectedVersion: filled.version });
+    if (!held.ok) return held;
+    return HoldWindow.result(held);
+  }
+
+  /**
+   * What the partner's assistant gets back: the code and what was held, never the name.
+   *
+   * :param held: The page's placeHold result.
+   * :return: The result for the caller.
+   */
+  static result(held) {
+    return {
+      ok: true,
+      code: held.code,
+      bike: held.bike,
+      bikeName: held.bikeName,
+      count: held.count,
+      date: held.date,
+      duration: held.duration,
+      total: held.total,
+      currency: held.currency,
+      payment: held.payment,
+      policy: held.policy,
+      lookUp: "The visitor can find this hold on Saltline's page with the code and their last name.",
+      note: "Placed. The visitor checked it and typed their name in Saltline's window, which has closed.",
+    };
+  }
+
+  /** The lines the visitor confirms, the same facts the page's hold dialog shows. */
+  static summaryLines(quote) {
+    const day = SHOP.hours[ShopPage.weekday(quote.date)].day;
+    const length = quote.duration === "half" ? "half day (back within 4 hours)" : "full day (back by closing)";
+    return [
+      ["Bikes", `${quote.count} x ${quote.bikeName}`],
+      ["Date", `${day} ${quote.date}, pick up by 11:00`],
+      ["Length", length],
+      ["Total", `${money(quote.total)}, ${quote.count} x ${money(quote.each)}, paid at pickup`],
+    ];
+  }
+
+  /**
+   * Check the request, then ask the visitor in this window.
+   *
+   * :param args: The validated request.
+   * :param context: The bridge's call details, with the calling site's origin.
+   * :return: A refusal now, or a promise of the result or the visitor's cancel.
+   */
+  static start(args, context) {
+    const quote = HoldWindow.check(args, HoldWindow.freshPage());
+    if (!quote.ok) return quote;
+    const state = { request: args, quote, caller: HoldWindow.hostOf(context?.callerOrigin), done: false };
+    return new Promise((resolve) => HoldWindow.show(state, resolve));
+  }
+
+  static show(state, resolve) {
+    state.resolve = resolve;
+    document.title = `Hold bikes · ${HoldWindow.SITE_NAME}`;
+    HoldWindow.addStyles();
+    const header = HoldWindow.el("header", "");
+    const brand = HoldWindow.el("p", HoldWindow.SITE_NAME, "brand");
+    header.append(brand, HoldWindow.el("p", SHOP.address, "where"));
+    const box = HoldWindow.el("main", "");
+    const intro = HoldWindow.el("section", "", "intro");
+    intro.append(
+      HoldWindow.el("h1", "Hold these bikes?"),
+      HoldWindow.el("p", `The assistant on ${state.caller} asked Saltline to hold bikes for you. Type your name here, not in the chat. When you confirm, the chat gets the hold code and what was held, not your name.`),
+    );
+    const card = HoldWindow.el("dl", "", "summary");
+    card.setAttribute("aria-label", "What you are holding");
+    for (const [label, value] of HoldWindow.summaryLines(state.quote)) {
+      card.append(HoldWindow.el("dt", label), HoldWindow.el("dd", value));
+    }
+    box.append(intro, card, HoldWindow.form(state, box), HoldWindow.el("p", `${SHOP.payment} ${SHOP.holdPolicy}`, "policy"));
+    document.body.append(header, box);
+    state.input.focus();
+  }
+
+  static form(state, box) {
+    const form = HoldWindow.el("form", "");
+    form.noValidate = true;
+    const label = HoldWindow.el("label", "First and last name");
+    label.htmlFor = "hold-name";
+    const input = document.createElement("input");
+    input.id = "hold-name";
+    input.name = "name";
+    input.autocomplete = "name";
+    input.maxLength = 80;
+    input.required = true;
+    const error = HoldWindow.el("p", "", "error");
+    error.id = "hold-name-error";
+    error.hidden = true;
+    error.setAttribute("role", "alert");
+    input.setAttribute("aria-describedby", error.id);
+    const confirm = HoldWindow.el("button", HoldWindow.CONFIRM_LABEL);
+    confirm.type = "submit";
+    const cancel = HoldWindow.el("button", "Cancel", "ghost");
+    cancel.type = "button";
+    const actions = HoldWindow.el("p", "", "actions");
+    actions.append(confirm, cancel);
+    form.append(label, input, error, actions);
+    state.input = input;
+    state.error = error;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      HoldWindow.submit(state, box);
+    });
+    cancel.addEventListener("click", () => HoldWindow.cancel(state, box));
+    return form;
+  }
+
+  static submit(state, box) {
+    if (state.done) return;
+    const name = state.input.value.trim();
+    // A fresh page, so holds made in another tab since this window opened count too.
+    const result = HoldWindow.place(state.request, name, HoldWindow.freshPage());
+    if (!result.ok) {
+      state.error.textContent = result.reason;
+      state.error.hidden = false;
+      state.input.setAttribute("aria-invalid", result.field === "name" ? "true" : "false");
+      state.input.focus();
+      if (result.field !== "name") {
+        // The bikes or the date no longer work: nothing more to type here.
+        state.done = true;
+        state.resolve({ ok: false, reason: result.reason });
+        HoldWindow.closeSoon();
+      }
+      return;
+    }
+    state.done = true;
+    const done = HoldWindow.el("section", "", "done");
+    done.tabIndex = -1;
+    done.append(
+      HoldWindow.el("h1", `Held: ${result.code}`),
+      HoldWindow.el("p", `${result.count} x ${result.bikeName}, ${result.date}, ${result.duration === "half" ? "half day" : "full day"}. ${money(result.total)} at pickup.`),
+      HoldWindow.el("p", `Find it on Saltline's page with code ${result.code} and your last name. The chat on ${state.caller} has the code too. This window closes in a moment.`),
+    );
+    box.replaceChildren(done);
+    done.focus();
+    state.resolve(result);
+    HoldWindow.closeSoon();
+  }
+
+  static cancel(state, box) {
+    if (state.done) return;
+    state.done = true;
+    const note = HoldWindow.el("section", "", "done");
+    note.tabIndex = -1;
+    note.append(
+      HoldWindow.el("h1", "Nothing was held"),
+      HoldWindow.el("p", `This window closes now, and the chat on ${state.caller} carries on.`),
+    );
+    box.replaceChildren(note);
+    note.focus();
+    state.resolve({ ok: false, reason: "The visitor cancelled in Saltline's window. Nothing was held." });
+    HoldWindow.closeSoon();
+  }
+
+  /** The caller closes the window once it has the answer; this is the fallback. */
+  static closeSoon() {
+    setTimeout(() => globalThis.close?.(), 2500);
+  }
+
+  static hostOf(origin) {
+    try {
+      return new URL(origin).host;
+    } catch {
+      return "another site";
+    }
+  }
+
+  static el(tag, text, className = "") {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+
+  static addStyles() {
+    const style = document.createElement("style");
+    style.textContent = `
+      :root { --ink: #111417; --paper: #f7f5f0; --blue: #00577a; --orange: #a63a00; --muted: #565d63; --line: #d8d3c8; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", "Selawik", system-ui, sans-serif; }
+      header { background: var(--blue); color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+      header p { margin: 0; }
+      .brand { font-weight: 600; font-size: 1.1rem; }
+      .where { font-size: 0.875rem; opacity: 0.9; }
+      main { max-width: 560px; margin: 0 auto; padding: 24px; }
+      h1 { font-weight: 300; font-size: 2rem; line-height: 1.15; margin: 0 0 8px; }
+      .intro p { margin: 0 0 20px; color: var(--muted); }
+      .summary { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0 0 24px; padding: 16px 20px; background: #fff; border-left: 4px solid var(--orange); }
+      .summary dt { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 2px; }
+      .summary dd { margin: 0; }
+      label { display: block; font-weight: 600; margin-bottom: 6px; }
+      input { width: 100%; font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 0; background: #fff; color: var(--ink); }
+      input:focus-visible, button:focus-visible, .done:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+      input[aria-invalid="true"] { border-color: #b3261e; }
+      .error { color: #b3261e; margin: 6px 0 0; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+      button { font: inherit; font-weight: 600; padding: 10px 20px; border: 2px solid var(--blue); background: var(--blue); color: #fff; cursor: pointer; }
+      button:hover { background: #00435e; border-color: #00435e; }
+      button.ghost { background: transparent; color: var(--blue); }
+      button.ghost:hover { background: #e6eef1; }
+      .policy { font-size: 0.875rem; color: var(--muted); margin: 0; }
+      .done { padding: 8px 0; }
+      .done:focus { outline: none; }
+      @media (max-width: 420px) { main { padding: 18px; } h1 { font-size: 1.6rem; } .summary { grid-template-columns: 1fr; gap: 2px; } .summary dd { margin-bottom: 8px; } }
+    `;
+    document.head.append(style);
+  }
+}

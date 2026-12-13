@@ -4,7 +4,8 @@
 // manifest (allowed_peers), desk.js (the page link the assistant gives visitors) and the
 // desk page's static Saltline link.
 // With the desk origin too, it also rewrites Saltline's .hocon, manifest, shop-data.js
-// (the desk link its assistant gives) and footer link, and rebuilds both networks.
+// (the desk link its assistant gives), footer link and hold-window.js (the one site allowed
+// to ask for a hold), and rebuilds both networks.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,11 +41,12 @@ if (deskOrigin) {
   const pagePath = path.join(root, "src/pages/index.astro");
   const pageText = await readFile(pagePath, "utf8");
   await writeFile(pagePath, pageText.replace(/(<a id="desk-link" href=")[^"]*(")/, `$1${deskOrigin}/$2`));
-  // Saltline calls the desk too (ferry times): its network, manifest and shop data name the desk.
+  // Saltline calls the desk too (ferry times): its network, manifest and shop data name the desk,
+  // and the desk is the one caller its hold window accepts.
   const saltManifestPath = path.join(root, "public/agent-manifest.json");
   const deskCurrent = JSON.parse(await readFile(saltManifestPath, "utf8")).allowed_peers[0];
   if (deskCurrent) {
-    for (const file of [path.join(root, "agent/saltline_counter.hocon"), saltManifestPath, path.join(root, "public/js/shop-data.js")]) {
+    for (const file of [path.join(root, "agent/saltline_counter.hocon"), saltManifestPath, path.join(root, "public/js/shop-data.js"), path.join(root, "public/bridge/hold-window.js")]) {
       const text = await readFile(file, "utf8");
       await writeFile(file, text.split(deskCurrent).join(deskOrigin));
     }

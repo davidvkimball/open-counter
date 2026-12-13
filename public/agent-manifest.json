@@ -78,7 +78,8 @@
       "check_availability",
       "fill_hold_form",
       "place_hold",
-      "look_up_hold"
+      "look_up_hold",
+      "hold_bikes"
     ]
   }
 }

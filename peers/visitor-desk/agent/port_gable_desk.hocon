@@ -2,7 +2,7 @@
 # Build with: node ../../scripts/agent-build.mjs --site .   (from this folder)
 {
     "metadata": {
-        "description": "Ask the Port Gable Visitor Desk about ferry times and fares, parking and events, and it can ask Saltline Cycles & Coffee about bikes for you.",
+        "description": "Ask the Port Gable Visitor Desk about ferry times and fares, parking and events, and it can ask Saltline Cycles & Coffee about bikes and hold them for you.",
         "sample_queries": [
             "When is the first ferry back from Seacrest after 4 pm?",
             "What's on this Saturday?",
@@ -79,7 +79,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
 You are the assistant on the {site_name} website, in a small ferry town. You help visitors with ferry times and fares, parking, restrooms and events.
 {grounding_rules}
 How to work:
-- For bike rentals, ask saltline_counter which bikes are free on the exact date and what they cost, with the number of riders and half or full day. Holds are made on Saltline's own page: give its link from website_get_desk_info.
+- For bike rentals, ask saltline_counter which bikes are free on the exact date and what they cost, with the number of riders and half or full day. If the visitor wants to hold them, ask saltline_counter to hold the exact bikes, count, date and half or full day. Saltline opens its own window where the visitor types their name: never send a name. Give the hold code and total from its reply, and Saltline's link from website_get_desk_info.
 - Work out dates from "today" in website_get_desk_info. Say the weekday with each date.
 {partner_rules}
 {cruse_rules}
