@@ -43,6 +43,8 @@ The sites are fictional, and holds are kept in each visitor's own browser (there
 
 ![The no-key replay: the assistant checks availability, then fills the hold form on the page, which flashes so you can see what the agent changed](docs/shot-replay.png)
 
+![Saltline's own hold window, opened when the visitor desk's assistant asks Saltline to hold bikes: the bikes, date, length and total, and a name field the desk never sees](docs/shot-hold-window.png)
+
 ![The Port Gable Visitor Desk, a second site whose assistant asks Saltline's network after the visitor agrees](docs/shot-desk.png)
 
 ![After Allow: the desk reads Saltline's public availability (the demo's seeded data) through Saltline's bridge, on Saltline's own origin](docs/shot-desk-answer.png)
